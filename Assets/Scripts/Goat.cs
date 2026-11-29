@@ -11,23 +11,11 @@ public class Goat : MonoBehaviour
     [SerializeField] GameObject dashLane;
     [SerializeField] TMP_Text stateLabel;
 
+    [SerializeField] GoatStats stats;
 
-    [SerializeField] float triggerRange  = 6f;
-    [SerializeField] float fov = 120f;
 
-    [SerializeField] float warningup = 0.7f;
 
-    [SerializeField] float dashSpeed = 10f;
 
-    [SerializeField] float dashDistance = 8f;
-
-    [SerializeField] float hitRange = 1.2f;
-
-    [SerializeField] float stunTime = 1f;
-
-    [SerializeField] float idleCooldown = 1.5f;
-
-    [SerializeField] float turnSpeed = 6f;
 
     NavMeshAgent agent;
     State state;
@@ -64,7 +52,7 @@ public class Goat : MonoBehaviour
         switch (state)
         {
             case State.Idle:
-                if(timer >= idleCooldown &&  CanSeePlayer())
+                if(timer >= stats.idleCooldown &&  CanSeePlayer())
                 {
                     SetState(State.WindUp);
                 }
@@ -73,7 +61,7 @@ public class Goat : MonoBehaviour
             case State.WindUp:
                 TurnToPlayer();
 
-                if(timer > warningup)
+                if(timer > stats.warningup)
                     {
                         dashDir = transform.forward;
                         SetState(State.Dash);
@@ -83,10 +71,10 @@ public class Goat : MonoBehaviour
                     break;
 
             case State.Dash:
-                float step = dashSpeed * Time.deltaTime;
+                float step = stats.dashSpeed * Time.deltaTime;
                 agent.Move(dashDir * step);
                 dashed += step;
-                if(!hasHit && Vector3.Distance(transform.position , player.position) < hitRange)
+                if(!hasHit && Vector3.Distance(transform.position , player.position) < stats.hitRange)
                 {
                     player.GetComponent<Health>().Hurt();;
                     hasHit = true;
@@ -94,7 +82,7 @@ public class Goat : MonoBehaviour
 
                 }
 
-                if(dashed >= dashDistance)
+                if(dashed >= stats.dashDistance)
                 {
                     SetState(State.Stunned);
 
@@ -102,7 +90,7 @@ public class Goat : MonoBehaviour
                 break;
 
             case State.Stunned:
-                if(timer >= stunTime)
+                if(timer >= stats.stunTime)
                 {
                     SetState(State.Return);
 
@@ -110,7 +98,7 @@ public class Goat : MonoBehaviour
                 break;
 
             case State.Return:
-                if(!agent.pathPending && agent.remainingDistance < 0.3f)
+                if(!agent.pathPending && agent.remainingDistance < stats.arriveDistance)
                 {
                     SetState(State.Idle);
                 }  
@@ -158,12 +146,12 @@ public class Goat : MonoBehaviour
     bool CanSeePlayer()
     {
         Vector3 toPlayer = player.position - transform.position;
-        if(toPlayer.magnitude > triggerRange)
+        if(toPlayer.magnitude > stats.triggerRange)
         {
             return false;
 
         }
-        if(Vector3.Angle(startForward , toPlayer) > fov / 2f)
+        if(Vector3.Angle(startForward , toPlayer) > stats.fov / 2f)
         {
             return false;
         }
@@ -182,7 +170,7 @@ public class Goat : MonoBehaviour
         Vector3 dir = player.position - transform.position;
         dir.y = 0f;
         Quaternion look = Quaternion.LookRotation(dir);
-        transform.rotation = Quaternion.Slerp(transform.rotation , look , turnSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation , look , stats.turnSpeed * Time.deltaTime);
         Debug.Log("козёл: " + transform.position + "   заяц: " + player.position + "   стрелка: " + dir);
 
 

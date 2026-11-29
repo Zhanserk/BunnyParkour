@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
@@ -12,14 +13,9 @@ public class Fox : MonoBehaviour
     [SerializeField] GameObject warnRing;
     [SerializeField] LayerMask walls;
 
+    [SerializeField] FoxStats stats;
 
-    [SerializeField] float viewRange  = 7f;
-    [SerializeField] float fov = 90f;
-    [SerializeField] float loseTime = 2f;
-    [SerializeField] float attackRange = 1.2f;
 
-    [SerializeField] float windUp = 0.5f;
-    [SerializeField] float restTime = 0.8f;
 
 
     NavMeshAgent agent;
@@ -65,7 +61,7 @@ public class Fox : MonoBehaviour
                 break;
 
             case State.Rest:
-                if(timer >= restTime)
+                if(timer >= stats.restTime)
                 {
                     SetState(State.Chase);
                 }
@@ -105,7 +101,7 @@ public class Fox : MonoBehaviour
 
         // Debug.Log("строю: " + agent.pathPending + "   осталось: " + agent.remainingDistance);
 
-        if(!agent.pathPending && agent.remainingDistance < 0.3f)
+        if(!agent.pathPending && agent.remainingDistance < stats.arriveDistance)
         {
             i = (i + 1 ) % points.Length;
             agent.SetDestination(points[i].position);
@@ -117,18 +113,18 @@ public class Fox : MonoBehaviour
     bool CanSeePlayer()
     {
         Vector3 toPlayer = player.position - transform.position;
-        if(toPlayer.magnitude > viewRange)
+        if(toPlayer.magnitude > stats.viewRange)
         {
             return false;
 
         }
-        if (Vector3.Angle(transform.forward , toPlayer) > fov / 2f)
+        if (Vector3.Angle(transform.forward , toPlayer) > stats.fov / 2f)
         {
             return false;
         }
 
-        Vector3 eye = transform.position + Vector3.up * 0.5f;
-        Vector3 target = player.position + Vector3.up * 0.5f;
+        Vector3 eye = transform.position + Vector3.up * stats.eyeHeight;
+        Vector3 target = player.position + Vector3.up * stats.eyeHeight;
         Vector3 dir = target - eye;
         Debug.DrawRay(eye, dir, Color.red);   // нарисовать луч красным
         if(Physics.Raycast(eye , dir.normalized , dir.magnitude , walls))
@@ -157,14 +153,14 @@ public class Fox : MonoBehaviour
 
         }
 
-        if(loseTime < lostTimer)
+        if(stats.loseTime < lostTimer)
         {
             SetState(State.Patrol);
             return;
 
         }
 
-        if(Vector3.Distance(transform.position , player.position) <= attackRange)
+        if(Vector3.Distance(transform.position , player.position) <= stats.attackRange)
         {
             SetState(State.Attack);
 
@@ -175,9 +171,9 @@ public class Fox : MonoBehaviour
 
     void Attack()
     {
-        if(timer >= windUp)
+        if(timer >= stats.windUp)
         {
-            if(Vector3.Distance(transform.position , player.position) <= attackRange + 0.3f)
+            if(Vector3.Distance(transform.position , player.position) <= stats.attackRange + stats.biteExtraRange)
             {
                 player.GetComponent<Health>().Hurt();
             } 
