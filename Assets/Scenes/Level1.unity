@@ -286,6 +286,66 @@ Transform:
   - {fileID: 506966030}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &66035434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 66035436}
+  - component: {fileID: 66035435}
+  - component: {fileID: 66035437}
+  m_Layer: 0
+  m_Name: LevelManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &66035435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 66035434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97e6beb43e0ac6b44b374d67f4e9f160, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelManager
+  level: {fileID: 11400000, guid: c40779dc1909341478641a19d6d7e3df, type: 2}
+  player: {fileID: 1588029343}
+  levelText: {fileID: 1477689538}
+--- !u!4 &66035436
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 66035434}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.15388, y: 8.29816, z: 109.88338}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &66035437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 66035434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82c7e0ae03cec904b9ca011adf1401fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveManager
 --- !u!1 &71528141
 GameObject:
   m_ObjectHideFlags: 0
@@ -5069,6 +5129,10 @@ PrefabInstance:
       value: -2.007105
       objectReference: {fileID: 0}
     - target: {fileID: 2788801113411625112, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
+      propertyPath: stats
+      value: 
+      objectReference: {fileID: 11400000, guid: 1be67f4e3d0888b4a8b170bc37ea2305, type: 2}
+    - target: {fileID: 2788801113411625112, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
       propertyPath: hpText
       value: 
       objectReference: {fileID: 1293774796}
@@ -5080,6 +5144,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7208260907641687379, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
+      propertyPath: stats
+      value: 
+      objectReference: {fileID: 11400000, guid: 1be67f4e3d0888b4a8b170bc37ea2305, type: 2}
     - target: {fileID: 7208260907641687379, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
       propertyPath: coinText
       value: 
@@ -6130,3 +6198,4 @@ SceneRoots:
   - {fileID: 1514130769}
   - {fileID: 1303113754}
   - {fileID: 1319189365}
+  - {fileID: 66035436}

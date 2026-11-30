@@ -9,9 +9,9 @@ using UnityEngine.SceneManagement;
 public class PlayerController : MonoBehaviour
 
 {
-    public float speed = 6f;
 
-    public float jupmspeed = 8f;
+    [SerializeField] PlayerStats stats;
+    
 
     public AudioClip jumpSound;
 
@@ -69,15 +69,22 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-       _totalcarrot =  GameObject.FindGameObjectsWithTag("CollectiveCoin").Length;
+
         ShowCarrots();
+        
+        
+
+
+
 
 
     }
 
+
+
     void FixedUpdate()
     {
-        _rd.linearVelocity = (new Vector3 (_move.x  * speed, _rd.linearVelocity.y , _move.y * speed));
+        _rd.linearVelocity = (new Vector3 (_move.x  * stats.playerSpeed, _rd.linearVelocity.y , _move.y * stats.playerSpeed));
         if(_move.magnitude > 0.1f)
         {
            transform.rotation = Quaternion.LookRotation(new Vector3(_move.x ,  0 , _move.y));
@@ -87,7 +94,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if(transform.position.y <= -3)
+        if(transform.position.y <= stats.fallDeathY)
         {
             _health.Die();
 
@@ -111,7 +118,7 @@ public class PlayerController : MonoBehaviour
 
         }
 
-        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , jupmspeed , _rd.linearVelocity.z  );
+        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.playerJumpSpeed , _rd.linearVelocity.z  );
         _audio.PlayOneShot(jumpSound);
 
 
@@ -141,6 +148,13 @@ public class PlayerController : MonoBehaviour
     void ShowCarrots()
     {
         carrottext.text = "Carrots: " + _carrots + " / " + _totalcarrot;
+
+    }
+
+    public void SetCarrotGoal(int goal)
+    {
+        _totalcarrot = goal;
+        ShowCarrots();
 
     }
 
@@ -181,6 +195,8 @@ public class PlayerController : MonoBehaviour
 
 
         }
+
+
         
     }
 }

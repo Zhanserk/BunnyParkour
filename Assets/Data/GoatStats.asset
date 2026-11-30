@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbd2fc6fbd1474d4fad9f9ff3af4c7c9, type: 3}
   m_Name: GoatStats
   m_EditorClassIdentifier: Assembly-CSharp::GoatStats
-  triggerRange: 6
+  triggerRange: 10
   fov: 120
   warningup: 0.7
   dashSpeed: 10

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fab9fe9a44c654b4aa3d0bcd7da747bd, type: 3}
   m_Name: FoxStats
   m_EditorClassIdentifier: Assembly-CSharp::FoxStats
-  viewRange: 7
+  viewRange: 10
   fov: 90
   loseTime: 2
   attackRange: 1.2

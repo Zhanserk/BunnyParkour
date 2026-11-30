@@ -2,13 +2,15 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
-using JetBrains.Annotations;
-using Unity.VisualScripting;
 
 public class Health : MonoBehaviour
 {
 
-    public int hp= 3;
+    [SerializeField] PlayerStats stats;
+
+
+    public int hp;
+
 
     public TMP_Text hptext;
 
@@ -35,6 +37,9 @@ public class Health : MonoBehaviour
 
     void Start()
     {
+
+        hp  = stats.maxHp;
+
         Showhp();
 
  
@@ -83,14 +88,14 @@ public class Health : MonoBehaviour
     private IEnumerator Blink()
     {
         _safe = true;
-        for(int i  = 0 ; i < 10 ; i++)
+        for(int i  = 0 ; i < stats.blinkCount ; i++)
         {
             for(int j = 0 ; j < _parts.Length ; j++)
             {
                 _parts[j].enabled = !_parts[j].enabled;
 
             }
-            yield return new WaitForSeconds(0.2f);
+            yield return new WaitForSeconds(stats.blinkInterval);
         }
         for(int i = 0 ; i < _parts.Length ; i++)
         {
@@ -105,7 +110,7 @@ public class Health : MonoBehaviour
     public void Heal()
     {   
         
-        if(hp < 3)
+        if(hp < stats.maxHp)
         {
             hp++;
 
