@@ -9,7 +9,7 @@ public class SaveData
     public int unlockedLevel = 1;
     public float[] bestTimes  = new float[3];
 
-    public float  musicVolue =  1f;
+    public float  musicVolume =  1f;
 
 
 

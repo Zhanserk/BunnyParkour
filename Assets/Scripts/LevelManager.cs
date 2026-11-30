@@ -13,11 +13,16 @@ public class LevelManager : MonoBehaviour
     float time;
 
 
+    void Awake()
+    {
+        SaveSystem.Load();
+    }
+
+
     void Start()
     {
 
-        SaveSystem.Load();
-        
+
         levelText.text = level.displayName;
         player.position = level.spawnPosition;
 

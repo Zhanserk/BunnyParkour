@@ -50,4 +50,13 @@ public  static class SaveSystem
 
 
     }
+
+    public static void ResetProgress()
+    {
+        float volume = Data.musicVolume;
+        Data = new SaveData();
+        Data.musicVolume = volume;
+        SaveSystem.Save();
+        
+    }
 }
