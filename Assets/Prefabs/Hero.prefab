@@ -114,6 +114,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2d9f688aa970b8741bb252584d81cc6a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2788801113411625112}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2d9f688aa970b8741bb252584d81cc6a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 115375594468884345}
   m_SourcePrefab: {fileID: 100100000, guid: 2d9f688aa970b8741bb252584d81cc6a, type: 3}
 --- !u!1 &8758455269121496458 stripped
 GameObject:
@@ -328,6 +331,11 @@ MonoBehaviour:
   landSound: {fileID: 8300000, guid: 130242d7ab2970c42af3211c59b7862b, type: 3}
   healSound: {fileID: 8300000, guid: c7b5005e8cac6bd43b340f55d85454a3, type: 3}
   landMinSpeed: 2
+  dustFx: {fileID: 3768436688037896711, guid: 15ef548fc3eee55449779be4e41fbd76, type: 3}
+  carrotFx: {fileID: 6667240578517761148, guid: 0ed84eebe0699d64cbf68ce2c24406f4, type: 3}
+  heartFx: {fileID: 4064348608852775371, guid: 20375b539f91f5241b6c57f7e0493ea0, type: 3}
+  winFx: {fileID: 4048033790627636251, guid: 7c51ca283d845b242a49760b5d465ae6, type: 3}
+  winDelay: 0.6
   carrottext: {fileID: 0}
 --- !u!114 &2788801113411625112
 MonoBehaviour:
@@ -351,3 +359,19 @@ MonoBehaviour:
     - {fileID: 8300000, guid: dc161973d718576479732731f7a3d6ce, type: 3}
     minPitch: 0.92
     maxPitch: 1.08
+  hurtFx: {fileID: 7735826156721075687, guid: 8bff88efb4de6f84a8f39555d20ecf37, type: 3}
+  deathFx: {fileID: 2709163181284714232, guid: 9cdfeff3c13f0db49b6e94585021935a, type: 3}
+  deathDelay: 0.4
+--- !u!114 &115375594468884345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8758455269121496458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4005afe2b662c8a42830a48a7fdb700c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlash
+  flashTime: 0.13
