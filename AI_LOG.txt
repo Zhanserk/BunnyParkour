@@ -94,3 +94,20 @@ TOOLS USED (this assignment)
 
 What I do myself: listen to the sounds in Unity, test on iPhone, fill STUDENT REVIEW, record
 the video and explain the code in the defense.
+
+ASSIGNMENT 13 - Juice Pass (Dec 2026)
+
+TOOLS USED (this assignment)
+- Claude Code (AI agent in the terminal). Assignment 13 was done by the agent Claude Code from my prompt: it wrote the
+  code, the editor script that built the particle prefabs and the Volume profile, changed the scenes and prefabs, and
+  wrote the documents and the commits. I did not type these scripts myself.
+
+1. Code: JuiceSwitch, HitFlash, CameraShake, HitStop, FpsCounter (Assets/Scripts/Juice); small changes in Health,
+   PlayerController, Needle, PauseMenu (marked "Assignment 13").
+2. Editor script: Assets/Editor/JuiceSetup.cs (menu Bunny/Setup Juice and Bunny/Check Juice).
+3. Assets: 7 particle prefabs and the material in Assets/Prefabs/FX, JuiceVolumeProfile, a Global Volume, a Juice object,
+   an FPS counter and an FX button in the scenes.
+4. Documents: DECISIONS.md, README.md section, SCRIPT_MAP.md, SHADER_GRAPH_STEPS.md, this log.
+
+What I do myself: build the BunnyFlash Shader Graph by hand, play and test the game (editor and iPhone with Unity Remote),
+fill STUDENT REVIEW, record the video and explain the code in the defense. Not tested by me yet: everything above.

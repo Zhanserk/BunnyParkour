@@ -61,3 +61,30 @@ The old sound files of unknown origin were deleted.
 Exposed: `MusicVol`, `SFXVol`, `MasterVol`. Snapshots `Normal` and `Paused` (muffled music, -6 dB).
 Volumes are saved in `save.json` (`musicVolume`, `sfxVolume`). An old save without `sfxVolume` uses 1.
 Repeated sounds use a random clip (not the same one twice) and a random pitch 0.92-1.08.
+
+
+## Juice (A13)
+
+Small effects that make hits and pickups feel better. Made with the help of Claude Code, see `AI_LOG.txt`.
+The button **FX ON / FX OFF** (bottom center in every level) switches all of it off for before/after video.
+FPS counter is next to it (big text, for Unity Remote). The game is limited to 60 FPS.
+
+| Event | Effect | Where |
+|---|---|---|
+| Bunny hurt (fox bite, needle, goat hit, spikes) | orange sparks, white flash, shake 0.2 s, hit stop 0.05 s | `Health.Hurt()`, `FX_Hit` |
+| Carrot | small gold sparkles, no shake | `PlayerController`, `FX_Carrot` |
+| Heart | pink sparkles, no shake | `PlayerController`, `FX_Heart` |
+| Jump and landing | dust under the feet | `PlayerController`, `FX_Dust` |
+| Death (HP 0 or fall) | red burst, shake, 0.4 s pause, then restart | `Health.Die()`, `FX_Death` |
+| Portal (win) | confetti, 0.6 s pause, then next scene | `PlayerController`, `FX_Confetti` |
+| Needle hits ground or bunny | small puff, needle disappears | `Needle`, `FX_NeedleHit` |
+| Always | Bloom, Color Adjustments, Vignette on a Global Volume | `JuiceVolumeProfile`, camera Post Processing on |
+
+Particle prefabs are in `Assets/Prefabs/FX`: Looping off, Stop Action Destroy, Rate over Time 0, one Burst (12-30),
+Start Lifetime 0.2-0.5 s, Max Particles 50, alpha 255 -> 0 and size 1 -> 0 over lifetime, material URP Particles Unlit
+(Transparent, Additive). Volume: Bloom (threshold 1, intensity 0.4, Downscale Quarter, High Quality Filtering off),
+Color Adjustments (contrast 10, saturation 10), Vignette 0.25.
+
+The white flash needs the Shader Graph **BunnyFlash** made by hand: see `SHADER_GRAPH_STEPS.md`. Before that the flash
+does nothing (the game still works). Everything was built by the editor script `Bunny/Setup Juice` and can be checked
+with `Bunny/Check Juice`. Not tested yet on the iPhone.

@@ -97,3 +97,25 @@ RandomSound (class): random clip, not the same twice, pitch 0.92-1.08
 
 `CameraFollow`, `MovingPlatform`, `SafeArea`, `MenuButtons` are the same as before.
 New sound changes in old scripts are marked with `// Assignment 12`.
+
+
+## 7. Juice (Assignment 13)
+
+```
+Health.Hurt()      --> JuiceSwitch.Spawn(FX_Hit)     (sparks)
+                   --> HitFlash.Flash()              (_FlashAmount 1 -> 0 via MaterialPropertyBlock)
+                   --> CameraShake.Shake()           (0.2 s, strength 0.15)
+                   --> HitStop.Do()                  (timeScale 0 for 0.05 s, Realtime wait)
+Health.Die()       --> coroutine Restart(): FX_Death + CameraShake, wait 0.4 s (Realtime), LoadScene
+PlayerController   --> JuiceSwitch.Spawn: FX_Dust (jump, land), FX_Carrot, FX_Heart
+                   --> exit: FX_Confetti, wait 0.6 s (Realtime), LoadScene (next)
+Needle             --> OnTriggerEnter (Ground or Health): JuiceSwitch.Spawn(FX_NeedleHit), Destroy
+PauseMenu.SetPaused(true) --> HitStop.Cancel()      (a hit stop must not undo the pause)
+
+JuiceSwitch.On (static)  <-- every script above asks it first; button "FX ON/OFF" --> JuiceSwitch.Toggle()
+                         --> turns Volume components on / off
+CameraShake (Main Camera, execution order 100): Update removes old offset -> CameraFollow.LateUpdate -> LateUpdate adds new
+FpsCounter:  TMP text, updates every 0.5 s; static Setup() sets targetFrameRate 60
+JuiceSetup (Assets/Editor, editor only): builds FX prefabs, Volume profile, fills Hero, Needle and the 5 scenes
+```
+New changes in old scripts are marked with `// Assignment 13`.

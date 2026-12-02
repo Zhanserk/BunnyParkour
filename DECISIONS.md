@@ -122,3 +122,30 @@ STUDENT REVIEW 2026-11-26: I made the AudioMixer myself (groups, exposed
 volumes, Normal and Paused snapshots). I listened to every sound in the game
 and checked the sliders, the pause and the crossfade. I set the hedgehog
 cooldown back to 1.0 s to match my Assignment 10 playtest.
+
+# DECISIONS - Bunny Parkour, Assignment 13 (Juice Pass)
+
+2026-12-03  Asked Claude Code (AI agent) to do the whole Juice Pass from one prompt: particles on 8 events,
+hit flash, camera shake, hit stop, post-processing, FPS counter and an FX ON/OFF switch. It wrote the scripts,
+an editor script (Bunny/Setup Juice) that built the prefabs and filled the scenes, and the documents. I did not
+type these scripts myself. I asked for commits without a Claude co-author line.
+
+2026-12-03  RISKY 1, new Material: the hit flash uses MaterialPropertyBlock (_FlashAmount), so no material copy is
+created. If the material has no _FlashAmount (still URP/Lit), HitFlash does nothing and the game works. The flash is
+visible only after I build the BunnyFlash Shader Graph by hand (SHADER_GRAPH_STEPS.md) and put it on PetChar.mat.
+
+2026-12-03  RISKY 2, WaitForSeconds: hit stop sets timeScale to 0, and a normal WaitForSeconds would never finish
+then, so it uses WaitForSecondsRealtime. OnDisable always sets timeScale back to 1, and PauseMenu calls
+HitStop.Cancel() so a pause pressed during a hit stop is not undone. The death (0.4 s) and win (0.6 s) delays also use
+Realtime and set timeScale = 1 before LoadScene.
+
+2026-12-03  RISKY 3, shake vs CameraFollow: CameraFollow moves the camera from its current position every frame, so a
+shake left in the position would pull the camera away. CameraShake removes its offset in Update (before CameraFollow)
+and adds a new one in LateUpdate with execution order 100 (after CameraFollow). Shake only on damage and death.
+
+2026-12-03  The Needle used to fly through the bunny and the ground; now it disappears with a puff when it touches the
+ground or the bunny. Bunny can still be hurt by it as before. NOT tested: I did not play the game, not in the editor
+and not on the iPhone or Unity Remote. Only checked: compile with 0 errors and the Bunny/Check Juice script
+(prefab settings, empty fields, Volume and the camera Post Processing flag in all 5 scenes).
+
+STUDENT REVIEW: ...
