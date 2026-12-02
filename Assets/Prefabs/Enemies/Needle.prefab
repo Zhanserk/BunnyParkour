@@ -154,3 +154,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Needle
   stats: {fileID: 11400000, guid: 1a8f4a9188b13594dab192090c5d2f39, type: 2}
+  hitFx: {fileID: 656488795759434480, guid: 9478c06459e9e7f46b9330bbced0dfaa, type: 3}

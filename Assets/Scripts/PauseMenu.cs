@@ -17,6 +17,7 @@ public class PauseMenu : MonoBehaviour
 
         if(paused == true)
         {
+            HitStop.Cancel();   // Assignment 13: если шёл hit stop, он не должен потом снять паузу
             Time.timeScale = 0;
         }
         else

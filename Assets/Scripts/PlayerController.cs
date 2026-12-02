@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -21,6 +22,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] AudioClip healSound;         // Assignment 12: сердечко
     [SerializeField] float landMinSpeed = 2f;     // Assignment 12: м/с, при более медленном падении приземление не звучит
     bool _finished;                               // Assignment 12: уровень уже пройден (чтобы победа не звучала дважды)
+
+    [SerializeField] ParticleSystem dustFx;       // Assignment 13: пыль при прыжке и приземлении
+    [SerializeField] ParticleSystem carrotFx;     // Assignment 13: блёстки морковки
+    [SerializeField] ParticleSystem heartFx;      // Assignment 13: блёстки сердечка
+    [SerializeField] ParticleSystem winFx;        // Assignment 13: конфетти у портала
+    [SerializeField] float winDelay = 0.6f;       // Assignment 13: с, пауза перед следующей сценой
 
     private AudioSource _audio;
 
@@ -127,6 +134,7 @@ public class PlayerController : MonoBehaviour
 
         _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.jumpSpeed , _rd.linearVelocity.z  );
         jumpSounds.Play(_audio);   // Assignment 12: звук прыжка
+        JuiceSwitch.Spawn(dustFx, transform.position + Vector3.up * 0.05f);   // Assignment 13: пыль под ногами
 
 
     }
@@ -138,6 +146,7 @@ public class PlayerController : MonoBehaviour
         {
             _audio.pitch = 1f;
             _audio.PlayOneShot(landSound);
+            JuiceSwitch.Spawn(dustFx, transform.position + Vector3.up * 0.05f);   // Assignment 13: пыль при приземлении
         }
     }
 
@@ -173,6 +182,7 @@ public class PlayerController : MonoBehaviour
         if(other.gameObject.tag == "CollectiveCoin")
         {
             _carrots++;
+            JuiceSwitch.Spawn(carrotFx, other.transform.position);   // Assignment 13: блёстки (без тряски)
             Destroy(other.gameObject);
             pickupSounds.Play(_audio);   // Assignment 12: звук морковки
 
@@ -187,8 +197,8 @@ public class PlayerController : MonoBehaviour
 
         if(other.gameObject.tag == "Heart")
 
-        {      
-            
+        {
+            JuiceSwitch.Spawn(heartFx, other.transform.position);   // Assignment 13: блёстки другого цвета
 
             Destroy(other.gameObject);
 
@@ -206,10 +216,22 @@ public class PlayerController : MonoBehaviour
             _finished = true;
             SoundManager.Instance.PlayWin();      // Assignment 12: победа (звук не обрывается при смене сцены)
             if(levelManager != null) levelManager.Complete();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+            StartCoroutine(LoadNext());   // Assignment 13: конфетти, пауза, потом следующая сцена
 
 
         }
-        
+
+    }
+
+    // Assignment 13: то же самое, что было (LoadScene), но с конфетти и паузой 0.6 с
+    IEnumerator LoadNext()
+    {
+        if (JuiceSwitch.On && winFx != null)
+        {
+            JuiceSwitch.Spawn(winFx, transform.position + Vector3.up * 0.5f);
+            yield return new WaitForSecondsRealtime(winDelay);   // Realtime: не зависит от timeScale
+        }
+        Time.timeScale = 1;   // если нажали паузу за эти 0.6 с, новая сцена не должна стоять
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 }
