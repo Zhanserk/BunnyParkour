@@ -8,4 +8,9 @@ public class HedgehogStats : ScriptableObject
     public float cooldown = 0.3f;       
     public float needleSpeed = 6f;
     public float needleLifetime = 3f;   
+
+    public float fov = 120f;
+
+    public float turnSpeed = 10f;
+    
 }

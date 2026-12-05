@@ -11,16 +11,18 @@ public class Hedgehog : MonoBehaviour
     [SerializeField] GameObject aimLaser;
     [SerializeField] TMP_Text stateLabel;
     [SerializeField] HedgehogStats stats;
-    [SerializeField] RandomSound aimSound;    // Assignment 12: писк прицела в начале предупреждения (вход в Aim)
-    [SerializeField] RandomSound shotSound;   // Assignment 12: выстрел иголкой
+    [SerializeField] RandomSound aimSound;    // Assignment 12: писк прицела
+    [SerializeField] RandomSound shotSound;   // Assignment 12: выстрел
 
     State state;
     float timer;
-    AudioSource voice;   // Assignment 12: динамик ежа (3D, группа SFX)
+    AudioSource voice;
+    Vector3 startForward;                      // ← мой: «перёд» в начале игры
 
     void Start()
     {
-        voice = GetComponent<AudioSource>();   // Assignment 12
+        voice = GetComponent<AudioSource>();
+        startForward = transform.forward;      // ← мой: запомнить, куда смотрю
         SetState(State.Idle);
     }
 
@@ -35,11 +37,12 @@ public class Hedgehog : MonoBehaviour
                 break;
 
             case State.Aim:
+                TurnToPlayer();                // ← мой: поворачиваюсь к зайцу
                 if (!PlayerInFront()) SetState(State.Idle);
                 else if (timer > stats.aimTime)
                 {
                     Instantiate(needle, muzzle.position, muzzle.rotation);
-                    shotSound.Play(voice);   // Assignment 12: выстрел
+                    shotSound.Play(voice);
                     SetState(State.Cooldown);
                 }
                 break;
@@ -50,10 +53,20 @@ public class Hedgehog : MonoBehaviour
         }
     }
 
-    bool PlayerInFront()
+    bool PlayerInFront()                       // ← мой: дистанция + угол от «перёда»
     {
-        return Vector3.Distance(transform.position, player.position) < stats.range
-            && player.position.z < transform.position.z;
+        Vector3 toPlayer = player.position - transform.position;
+        if (toPlayer.magnitude > stats.range) return false;
+        if (Vector3.Angle(startForward, toPlayer) > stats.fov / 2f) return false;
+        return true;
+    }
+
+    void TurnToPlayer()                        // ← мой: плавный поворот Slerp
+    {
+        Vector3 dir = player.position - transform.position;
+        dir.y = 0f;
+        Quaternion look = Quaternion.LookRotation(dir);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, stats.turnSpeed * Time.deltaTime);
     }
 
     void SetState(State next)
@@ -62,6 +75,6 @@ public class Hedgehog : MonoBehaviour
         timer = 0f;
         stateLabel.text = next.ToString();
         aimLaser.SetActive(next == State.Aim);
-        if (next == State.Aim) aimSound.Play(voice);   // Assignment 12: писк в начале прицеливания
+        if (next == State.Aim) aimSound.Play(voice);
     }
 }

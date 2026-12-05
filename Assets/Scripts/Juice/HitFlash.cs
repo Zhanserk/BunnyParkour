@@ -2,10 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Assignment 13: заяц вспыхивает белым при уроне.
-// Меняем "_FlashAmount" 1 -> 0 через MaterialPropertyBlock: копий материала нет, new Material не создаём.
-// Если у материала нет свойства _FlashAmount (ещё URP/Lit), скрипт ничего не делает.
-// Health.Blink() включает/выключает Renderer, а мы меняем только значение в блоке - они не мешают друг другу.
 public class HitFlash : MonoBehaviour
 {
     [SerializeField] float flashTime = 0.13f;   // с, за сколько вспышка гаснет
