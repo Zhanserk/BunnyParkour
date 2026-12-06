@@ -9,9 +9,8 @@ using UnityEngine.SceneManagement;
 public class PlayerController : MonoBehaviour
 
 {
-    public float speed = 6f;
+    [SerializeField] PlayerStats stats;
 
-    public float jupmspeed = 8f;
 
     public AudioClip jumpSound;
 
@@ -77,7 +76,7 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        _rd.linearVelocity = (new Vector3 (_move.x  * speed, _rd.linearVelocity.y , _move.y * speed));
+        _rd.linearVelocity = (new Vector3 (_move.x  * stats.movespeed, _rd.linearVelocity.y , _move.y * stats.movespeed));
         if(_move.magnitude > 0.1f)
         {
            transform.rotation = Quaternion.LookRotation(new Vector3(_move.x ,  0 , _move.y));
@@ -111,7 +110,7 @@ public class PlayerController : MonoBehaviour
 
         }
 
-        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , jupmspeed , _rd.linearVelocity.z  );
+        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.jumpSpeed , _rd.linearVelocity.z  );
         _audio.PlayOneShot(jumpSound);
 
 

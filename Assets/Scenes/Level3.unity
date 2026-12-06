@@ -2161,12 +2161,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hedgehog
   player: {fileID: 646507532}
   muzzle: {fileID: 1561189920}
-  needle: {fileID: 2985572693493471436, guid: 33244f1da7b2fe243a220f2b80d17938, type: 3}
-  aimLaser: {fileID: 2051344242}
+  needlePrefab: {fileID: 2985572693493471436, guid: 33244f1da7b2fe243a220f2b80d17938, type: 3}
+  aimLazer: {fileID: 2051344242}
   stateLabel: {fileID: 248230074}
-  range: 10
+  veiwRange: 10
+  fov: 120
   aimTime: 0.3
   cooldown: 1
+  turnSpeed: 10
 --- !u!1 &565236733
 GameObject:
   m_ObjectHideFlags: 0
@@ -2350,6 +2352,10 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2788801113411625112, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
+      propertyPath: stats
+      value: 
+      objectReference: {fileID: 11400000, guid: ab3c2ea3a86b1474fb058c891a62ec53, type: 2}
+    - target: {fileID: 2788801113411625112, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
       propertyPath: hpText
       value: 
       objectReference: {fileID: 1893416042}
@@ -2357,6 +2363,10 @@ PrefabInstance:
       propertyPath: hptext
       value: 
       objectReference: {fileID: 1893416042}
+    - target: {fileID: 7208260907641687379, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
+      propertyPath: stats
+      value: 
+      objectReference: {fileID: 11400000, guid: ab3c2ea3a86b1474fb058c891a62ec53, type: 2}
     - target: {fileID: 7208260907641687379, guid: 8c0a9e67f6a8f16428304439a60ad1ab, type: 3}
       propertyPath: coinText
       value: 
@@ -2815,14 +2825,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: defe626ab707b99429a3219f812140d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Goat
+  stats: {fileID: 11400000, guid: 2753a8e0b928dc1479f4f0d7d09707eb, type: 2}
   player: {fileID: 646507532}
   dashLane: {fileID: 632259756}
   stateLabel: {fileID: 937654835}
-  range: 6
-  windUp: 0.7
-  dashSpeed: 10
-  dashTime: 1
-  stunTime: 1.5
 --- !u!1 &725365342
 GameObject:
   m_ObjectHideFlags: 0

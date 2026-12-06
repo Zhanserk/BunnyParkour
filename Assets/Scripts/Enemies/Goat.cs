@@ -4,25 +4,29 @@ using TMPro;
 
 public class Goat : MonoBehaviour
 {
-    enum State { Idle, WindUp, Dash, Stunned }
+    enum State { Idle, WindUp, Dash, Stunned , Return }
 
+    [SerializeField] GoatStats stats;
     [SerializeField] Transform player;      // заяц
     [SerializeField] GameObject dashLane;   // красная полоса = предупреждение
     [SerializeField] TMP_Text stateLabel;   // табличка
-    [SerializeField] float range = 6f;      // м, с какого расстояния разгоняется
-    [SerializeField] float windUp = 0.7f;   // с, предупреждение
-    [SerializeField] float dashSpeed = 10f; // м/с
-    [SerializeField] float dashTime = 0.8f; // с (10 м/с × 0.8 с = 8 м)
-    [SerializeField] float stunTime = 1.5f; // с, стоит оглушённый
 
     NavMeshAgent agent;
     State state;
     float timer;
-    bool hit;   // уже ударил в этом рывке?
+    bool hit;   
+    
+    Vector3 home;
+    Quaternion homeRotation;
 
     void Start()
     {
+        home = transform.position;
+        homeRotation = transform.rotation;
+        
+        
         agent = GetComponent<NavMeshAgent>();
+        agent.speed = stats.returnSpeed;
         SetState(State.Idle);
     }
 
@@ -34,28 +38,36 @@ public class Goat : MonoBehaviour
         switch (state)
         {
             case State.Idle:
-                if (dist < range && player.position.z < transform.position.z)
+                if (dist < stats.range && player.position.z < transform.position.z)
                     SetState(State.WindUp);                                  // заметил
                 break;
 
             case State.WindUp:
-                if (timer > windUp) SetState(State.Dash);                   // предупредил
+                if (timer > stats.windUp) SetState(State.Dash);                   // предупредил
                 break;
 
             case State.Dash:
-                agent.Move(transform.forward * dashSpeed * Time.deltaTime); // бежит вперёд, NavMesh не даст упасть
-                if (!hit && dist < 1.2f)                                    // задел зайца
+                agent.Move(transform.forward * stats.dashSpeed * Time.deltaTime); // бежит вперёд, NavMesh не даст упасть
+                if (!hit && dist < stats.hitDistance)                                    // задел зайца
                 {
                     player.GetComponent<Health>().Hurt();
                     hit = true;                                             // только один удар за рывок
                 }
-                if (timer > dashTime) SetState(State.Stunned);
+                if (timer > stats.dashTime) SetState(State.Stunned);
                 break;
 
             case State.Stunned:
-                if (timer > stunTime) SetState(State.Idle);                 // очухался
+                if (timer > stats.stunTime) SetState(State.Return);                 // очухался
                 break;
-        }
+            
+            case State.Return:
+                if(!agent.pathPending && agent.remainingDistance < stats.arriveDistance)
+                {
+                    SetState(State.Idle);
+                }
+                break;
+
+        }   
     }
 
     void LateUpdate()
@@ -73,5 +85,17 @@ public class Goat : MonoBehaviour
         if (next == State.WindUp)   // повернуться к зайцу: полоса покажет, куда побежит
             transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
         if (next == State.Dash) hit = false;
+
+        if(next == State.Return)
+        {
+            agent.SetDestination(home);
+
+        }
+        if(next == State.Idle)
+        {
+            agent.ResetPath();
+            transform.rotation = homeRotation;
+
+        }
     }
 }
