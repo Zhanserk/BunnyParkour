@@ -84,14 +84,14 @@ public class Health : MonoBehaviour
     private IEnumerator Blink()
     {
         _safe = true;
-        for(int i  = 0 ; i < stats.blinkCount ; i++)
+        for(int i  = 0 ; i < 10 ; i++)
         {
             for(int j = 0 ; j < _parts.Length ; j++)
             {
                 _parts[j].enabled = !_parts[j].enabled;
 
             }
-            yield return new WaitForSeconds(stats.blinkInterval);
+            yield return new WaitForSeconds(0.2f);
         }
         for(int i = 0 ; i < _parts.Length ; i++)
         {

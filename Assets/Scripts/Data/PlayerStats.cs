@@ -10,7 +10,6 @@ public class PlayerStats : ScriptableObject
     public int hurtDamage = 1;
     public int healAmount = 1;
     public int blinkCount = 10;
-    public float blinkInterval = 0.2f;
     public float fallDeatY = -3f;
     
 
