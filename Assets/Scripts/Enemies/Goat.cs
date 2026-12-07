@@ -78,10 +78,6 @@ public class Goat : MonoBehaviour
         }
     }
 
-    void LateUpdate()
-    {
-        stateLabel.transform.rotation = Camera.main.transform.rotation;   // табличка к камере
-    }
 
     void SetState(State next)
     {
@@ -115,5 +111,10 @@ public class Goat : MonoBehaviour
         if (dir == Vector3.zero) return;              
         Quaternion look = Quaternion.LookRotation(dir);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, stats.turnSpeed * Time.deltaTime);
+    }
+     
+     void LateUpdate()
+    {
+        stateLabel.transform.rotation = Camera.main.transform.rotation;   // табличка к камере
     }
 }
