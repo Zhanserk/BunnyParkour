@@ -14,11 +14,8 @@ public class Hedgehog : MonoBehaviour   // скрипт «Ёж», вешаетс
     [SerializeField] GameObject aimLazer;        // красный лазер-предупреждение
     [SerializeField] TMP_Text stateLabel;        // табличка с именем карточки
     
-    [SerializeField] float veiwRange = 10f;      // видит на 10 м
-    [SerializeField] float fov = 120f;           // угол обзора: по 60° в каждую сторону
-    [SerializeField] float aimTime = 0.8f;       // целится 0.8 с перед выстрелом
-    [SerializeField] float cooldown = 1f;        // отдыхает 1 с после выстрела
-    [SerializeField] float turnSpeed = 10f;      // как быстро поворачивается к зайцу
+    [SerializeField] HedgehogStats stats;
+
 
     State state;            // карточка в руке
     float timer;            // секундомер
@@ -44,13 +41,13 @@ public class Hedgehog : MonoBehaviour   // скрипт «Ёж», вешаетс
     {
 
         Vector3 toPlayer = player.position - transform.position;   // стрелка от меня к зайцу
-        if(toPlayer.magnitude > veiwRange)                          // дальше 10 м?
+        if(toPlayer.magnitude > stats.veiwRange)                          // дальше 10 м?
         {
             return false;                                           // → не вижу, выхожу
 
         }
 
-        if(Vector3.Angle(startForward , toPlayer) > fov / 2f)       // больше 60° от «перёда»?
+        if(Vector3.Angle(startForward , toPlayer) > stats.fov / 2f)       // больше 60° от «перёда»?
         {
             return false;                                           // → сбоку/сзади, не вижу
 
@@ -64,7 +61,7 @@ public class Hedgehog : MonoBehaviour   // скрипт «Ёж», вешаетс
         Vector3 dir = player.position - transform.position;   // стрелка к зайцу
         dir.y = 0f;                                           // без высоты: крутимся только влево-вправо
         Quaternion look = Quaternion.LookRotation(dir);       // какой нужен поворот «нос на зайца»
-        transform.rotation = Quaternion.Slerp(transform.rotation , look , turnSpeed * Time.deltaTime);   // поворачиваюсь плавно, по кусочку за кадр
+        transform.rotation = Quaternion.Slerp(transform.rotation , look , stats.turnSpeed * Time.deltaTime);   // поворачиваюсь плавно, по кусочку за кадр
 
     }
 
@@ -91,7 +88,7 @@ public class Hedgehog : MonoBehaviour   // скрипт «Ёж», вешаетс
                 {
                  SetState(State.Idle);         //   → жду
                     
-                }else if(timer >= aimTime){    //   целился 0.8 с?
+                }else if(timer >= stats.aimTime){    //   целился 0.8 с?
                     SetState(State.Fire);      //   → выстрел
                 }
             break;
@@ -102,7 +99,7 @@ public class Hedgehog : MonoBehaviour   // скрипт «Ёж», вешаетс
                 break;
 
             case State.Cooldown:               // ОТДЫХ
-                if(timer >= cooldown)          //   отдохнул 1 с?
+                if(timer >= stats.cooldown)          //   отдохнул 1 с?
                 {
                     SetState(State.Idle);      //   → жду
                 }    
