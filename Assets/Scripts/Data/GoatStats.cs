@@ -11,6 +11,7 @@ public class GoatStats : ScriptableObject
     public float hitDistance = 1.2f;
     public float returnSpeed = 3.5f;
     public float arriveDistance = 0.3f;
+    
 
     
 

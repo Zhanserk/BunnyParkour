@@ -1,78 +1,86 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
-using TMPro;
 
 public class Goat : MonoBehaviour
 {
-    enum State { Idle, WindUp, Dash, Stunned , Return }
+    enum State { Idle, WindUp, Dash, Stunned, Return }
 
-    [SerializeField] GoatStats stats;
-    [SerializeField] Transform player;      // заяц
-    [SerializeField] GameObject dashLane;   // красная полоса = предупреждение
-    [SerializeField] TMP_Text stateLabel;   // табличка
+    [SerializeField] Transform player;      
+    [SerializeField] GameObject dashLane;   
+    [SerializeField] TMP_Text stateLabel;   
+    [SerializeField] GoatStats stats;       
 
-    NavMeshAgent agent;
-    State state;
-    float timer;
-    bool hit;   
-    
-    Vector3 home;
-    Quaternion homeRotation;
+    NavMeshAgent agent;     
+    State state;            
+    float timer;            
+
+    Vector3 home;           
+    Vector3 startForward;   
+
+    Vector3 dashDir;        
+    float dashed;           
+    bool hasHit;            
 
     void Start()
     {
-        home = transform.position;
-        homeRotation = transform.rotation;
-        
-        
         agent = GetComponent<NavMeshAgent>();
-        agent.speed = stats.returnSpeed;
-        SetState(State.Idle);
+        agent.speed = stats.returnSpeed;              
+        agent.angularSpeed = stats.returnTurnSpeed;   
+
+        home = transform.position;                    
+        startForward = transform.forward;             
+        SetState(State.Idle);                         
     }
 
     void Update()
     {
         timer += Time.deltaTime;
-        float dist = Vector3.Distance(transform.position, player.position);
 
         switch (state)
         {
             case State.Idle:
-                if (dist < stats.range && player.position.z < transform.position.z)
-                    SetState(State.WindUp);                                  // заметил
+                if (timer >= stats.idleCooldown && CanSeePlayer())    
+                    SetState(State.WindUp);
                 break;
 
             case State.WindUp:
-                if (timer > stats.windUp) SetState(State.Dash);                   // предупредил
+                TurnToPlayer();                       
+                if (timer > stats.windUp)             
+                {
+                    dashDir = transform.forward;      
+                    SetState(State.Dash);
+                }
                 break;
 
             case State.Dash:
-                agent.Move(transform.forward * stats.dashSpeed * Time.deltaTime); // бежит вперёд, NavMesh не даст упасть
-                if (!hit && dist < stats.hitDistance)                                    // задел зайца
+                float step = stats.dashSpeed * Time.deltaTime;    
+                agent.Move(dashDir * step);                        
+                dashed += step;                                    
+
+                if (!hasHit && Vector3.Distance(transform.position, player.position) < stats.hitRange)
                 {
-                    player.GetComponent<Health>().Hurt();
-                    hit = true;                                             // только один удар за рывок
+                    player.GetComponent<Health>().Hurt();          
+                    hasHit = true;                                 
                 }
-                if (timer > stats.dashTime) SetState(State.Stunned);
+
+                if (dashed >= stats.dashDistance) SetState(State.Stunned);   
                 break;
 
             case State.Stunned:
-                if (timer > stats.stunTime) SetState(State.Return);                 // очухался
-                break;
-            
-            case State.Return:
-                if(!agent.pathPending && agent.remainingDistance < stats.arriveDistance)
-                {
-                    SetState(State.Idle);
-                }
+                if (timer >= stats.stunTime) SetState(State.Return);         
                 break;
 
-        }   
+            case State.Return:
+                if (!agent.pathPending && agent.remainingDistance < stats.arriveDistance)
+                    SetState(State.Idle);                                     
+                break;
+        }
     }
 
     void LateUpdate()
     {
-        stateLabel.transform.rotation = Camera.main.transform.rotation;     // табличка к камере
+        stateLabel.transform.rotation = Camera.main.transform.rotation;   // табличка к камере
     }
 
     void SetState(State next)
@@ -80,22 +88,32 @@ public class Goat : MonoBehaviour
         state = next;
         timer = 0f;
         stateLabel.text = next.ToString();
-        dashLane.SetActive(next == State.WindUp);                           // полоса только при предупреждении
+        dashLane.SetActive(next == State.WindUp);     
+        agent.isStopped = (next != State.Return);     
 
-        if (next == State.WindUp)   // повернуться к зайцу: полоса покажет, куда побежит
-            transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
-        if (next == State.Dash) hit = false;
-
-        if(next == State.Return)
+        if (next == State.Dash)
         {
-            agent.SetDestination(home);
-
+            dashed = 0f;            
+            hasHit = false;         
         }
-        if(next == State.Idle)
-        {
-            agent.ResetPath();
-            transform.rotation = homeRotation;
+        if (next == State.Return) agent.SetDestination(home);       
+        if (next == State.Idle) transform.forward = startForward;   
+    }
 
-        }
+    bool CanSeePlayer()
+    {
+        Vector3 toPlayer = player.position - transform.position;                    // стрелка к зайцу
+        if (toPlayer.magnitude > stats.triggerRange) return false;                  // далеко
+        if (Vector3.Angle(startForward, toPlayer) > stats.fov / 2f) return false;   // вне угла
+        return true;
+    }
+
+    void TurnToPlayer()
+    {
+        Vector3 dir = player.position - transform.position;
+        dir.y = 0f;                                   
+        if (dir == Vector3.zero) return;              
+        Quaternion look = Quaternion.LookRotation(dir);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, stats.turnSpeed * Time.deltaTime);
     }
 }
