@@ -68,7 +68,6 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-       _totalcarrot =  GameObject.FindGameObjectsWithTag("CollectiveCoin").Length;
         ShowCarrots();
 
 
@@ -86,7 +85,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if(transform.position.y <= -3)
+        if(transform.position.y <= stats.fallDeatY)
         {
             _health.Die();
 
@@ -181,5 +180,16 @@ public class PlayerController : MonoBehaviour
 
         }
         
+    }
+
+    public void SetCarrotGoal(int goal)
+    {
+        Debug.Log("пришёл конверт: " + goal);
+        
+        _totalcarrot = goal;
+
+        ShowCarrots();
+
+
     }
 }
