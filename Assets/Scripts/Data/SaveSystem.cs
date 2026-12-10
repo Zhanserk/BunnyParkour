@@ -93,5 +93,7 @@ public static class SaveSystem
 
         if (float.IsNaN(d.sfxVolume)) d.sfxVolume = 1f;   // Assignment 12
         d.sfxVolume = Mathf.Clamp01(d.sfxVolume);         // Assignment 12
+
+        if (d.language != "kk" && d.language != "ru" && d.language != "en") d.language = "kk";   // Assignment 14-15
     }
 }

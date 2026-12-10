@@ -45,14 +45,14 @@ public class MainMenuUI : MonoBehaviour
 
             if (!unlocked)
             {
-                levelLabels[i].text = "Locked";
+                levelLabels[i].text = Loc.T("Locked");   // Assignment 14-15
             }
             else
             {
                 float best = save.bestTimes[number - 1];
-                string text = "LEVEL " + number;
+                string text = Loc.T("LEVEL") + " " + number;   // Assignment 14-15
                 if (best > 0f)
-                    text += "\n<size=70%>Best " + best.ToString("0.0", CultureInfo.InvariantCulture) + " s</size>";
+                    text += "\n<size=70%>" + Loc.T("Best") + " " + best.ToString("0.0", CultureInfo.InvariantCulture) + " " + Loc.T("s") + "</size>";
                 levelLabels[i].text = text;
             }
         }
