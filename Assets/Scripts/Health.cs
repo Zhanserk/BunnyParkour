@@ -2,8 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
-using JetBrains.Annotations;
-using Unity.VisualScripting;
 
 public class Health : MonoBehaviour
 {
@@ -23,6 +21,9 @@ public class Health : MonoBehaviour
     [SerializeField] float deathDelay = 0.4f;     // Assignment 13: с, сколько видна вспышка до рестарта
     private HitFlash _flash;                      // Assignment 13
 
+
+    [SerializeField] DeathScreen deathScreen;    // Assignment 14-15: экран смерти с "+1 life (ad)"
+    private Vector3 _startPos;                   // Assignment 14-15: куда вернуть, если упал
 
     private AudioSource _audio;
 
@@ -46,6 +47,7 @@ public class Health : MonoBehaviour
 
     void Start()
     {
+        _startPos = transform.position;   // Assignment 14-15: LevelManager уже поставил спавн в Awake
         Showhp();
 
  
@@ -53,7 +55,7 @@ public class Health : MonoBehaviour
 
     private void Showhp()
     {
-        hptext.text = "HP: " + hp;
+        hptext.text = Loc.T("HP") + ": " + hp;   // Assignment 14-15: kk/ru/en
 
     }
 
@@ -110,8 +112,31 @@ public class Health : MonoBehaviour
             for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = false;   // заяц "лопнул", остаётся вспышка
             yield return new WaitForSecondsRealtime(deathDelay);                 // Realtime: не зависит от hit stop
         }
+        if (deathScreen != null)   // Assignment 14-15: игрок сам выбирает: реклама за жизнь или заново
+        {
+            deathScreen.Show();
+            yield break;
+        }
         Time.timeScale = 1;   // если нажали паузу за эти 0.4 с, новая сцена не должна стоять
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    // Assignment 14-15: +1 жизнь после досмотренной рекламы (вызывает DeathScreen)
+    public void Revive()
+    {
+        if (!_dead) return;
+        _dead = false;
+        hp = 1;
+        Showhp();
+        for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = true;
+
+        if (transform.position.y <= stats.fallDeathY)   // упал вниз -> назад на старт уровня
+        {
+            transform.position = _startPos;
+            Rigidbody rb = GetComponent<Rigidbody>();
+            if (rb != null) rb.linearVelocity = Vector3.zero;
+        }
+        StartCoroutine(Blink());   // пара секунд неуязвимости, как после удара
     }
 
     private IEnumerator Blink()

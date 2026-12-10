@@ -107,3 +107,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Assignment 14-15: keystore and passwords never go to GitHub
+*.keystore
+*.jks
+keystore*.txt
+/Builds/
+*.aab
+*.apk

@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine.SceneManagement;
 
 
@@ -173,7 +172,7 @@ public class PlayerController : MonoBehaviour
 
     void ShowCarrots()
     {
-        carrottext.text = "Carrots: " + _carrots + " / " + _totalcarrot;
+        carrottext.text = Loc.T("Carrots") + ": " + _carrots + " / " + _totalcarrot;   // Assignment 14-15
 
     }
 
@@ -232,6 +231,7 @@ public class PlayerController : MonoBehaviour
             yield return new WaitForSecondsRealtime(winDelay);   // Realtime: не зависит от timeScale
         }
         Time.timeScale = 1;   // если нажали паузу за эти 0.6 с, новая сцена не должна стоять
+        if (Ads.Instance != null) Ads.Instance.ShowInterstitialBetweenLevels();   // Assignment 14-15: уровень пройден = естественная пауза
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 }
