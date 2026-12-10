@@ -173,4 +173,10 @@ English text already in the scene is the key, Loc translates all TMP texts after
 explain every line. LilitaOne has no Cyrillic, so Noto Sans Black (OFL, checked all 9 Kazakh letters) is added as
 a fallback font. Kazakh texts: [I read them myself / changed: ...].
 
+2026-12-10  Editor work: the agent wrote Assets/Editor/ReleaseSetup.cs (menu Bunny/Release/1..6) so the manual
+steps from RELEASE_STEPS.md (App ID, Kazakh font, menu buttons, death screen in 3 levels, Player Settings) are done by
+code instead of by mouse. Only compiled in batch mode (0 error CS); the menu items were NOT run by the agent, I run them.
+Problems on the way: the ads plugin class GoogleMobileAdsSettings is internal, so the script uses reflection; Unity 6.6
+does not accept min SDK below 26 (API 24 is obsolete), so the check says 26, not 24. [after I run it: what went wrong / what I fixed]
+
 STUDENT REVIEW (A14-15): [write what you tested on the 2 phones and what you fixed]
