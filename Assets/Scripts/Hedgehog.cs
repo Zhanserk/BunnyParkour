@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Pool;
 using TMPro;
 
 public class Hedgehog : MonoBehaviour
@@ -14,10 +15,24 @@ public class Hedgehog : MonoBehaviour
     [SerializeField] RandomSound aimSound;    // Assignment 12: писк прицела
     [SerializeField] RandomSound shotSound;   // Assignment 12: выстрел
 
+    [SerializeField] bool usePool = true;     // Assignment 14-15: выключи -> старый Instantiate (для Profiler "до")
+
+    ObjectPool<Needle> pool;                  // Assignment 14-15: иголки создаются один раз и переиспользуются
+
     State state;
     float timer;
     AudioSource voice;
     Vector3 startForward;                      // ← мой: «перёд» в начале игры
+
+    void Awake()   // Assignment 14-15
+    {
+        pool = new ObjectPool<Needle>(
+            createFunc: () => { Needle n = Instantiate(needle).GetComponent<Needle>(); n.pool = pool; return n; },
+            actionOnGet: n => n.gameObject.SetActive(true),
+            actionOnRelease: n => n.gameObject.SetActive(false),
+            actionOnDestroy: n => Destroy(n.gameObject),   // только если пул переполнен
+            collectionCheck: true, defaultCapacity: 5, maxSize: 10);
+    }
 
     void Start()
     {
@@ -41,7 +56,7 @@ public class Hedgehog : MonoBehaviour
                 if (!PlayerInFront()) SetState(State.Idle);
                 else if (timer > stats.aimTime)
                 {
-                    Instantiate(needle, muzzle.position, muzzle.rotation);
+                    Fire();   // Assignment 14-15
                     shotSound.Play(voice);
                     SetState(State.Cooldown);
                 }
@@ -50,6 +65,19 @@ public class Hedgehog : MonoBehaviour
             case State.Cooldown:
                 if (timer > stats.cooldown) SetState(State.Idle);
                 break;
+        }
+    }
+
+    void Fire()   // Assignment 14-15
+    {
+        if (usePool)
+        {
+            Needle n = pool.Get();   // берёт выключенную иголку, новую создаёт только если свободных нет
+            n.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
+        }
+        else
+        {
+            Instantiate(needle, muzzle.position, muzzle.rotation);   // как было: мусор для GC каждый выстрел
         }
     }
 
