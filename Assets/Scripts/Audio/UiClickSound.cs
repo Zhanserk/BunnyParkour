@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Вешается на кнопку: при нажатии звучит щелчок.
 [RequireComponent(typeof(Button))]
 public class UiClickSound : MonoBehaviour
 {
     void Awake()
     {
-        GetComponent<Button>().onClick.AddListener(Click);   // подписываемся на нажатие
+        GetComponent<Button>().onClick.AddListener(Click);
     }
 
     void Click()

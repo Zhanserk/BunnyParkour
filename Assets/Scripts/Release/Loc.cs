@@ -3,12 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Assignment 14-15, Part C: три языка kk / ru / en.
-// Ключ = английский текст, который уже стоит в сцене ("PLAY", "Resume"...).
-// После загрузки каждой сцены ищем все тексты и меняем их на выбранный язык.
 public static class Loc
 {
-    // en -> { kk, ru, en }
     static readonly Dictionary<string, string[]> words = new Dictionary<string, string[]>
     {
         { "BUNNY PARKOUR",   new[] { "ҚОЯН ПАРКУРЫ",     "БАННИ ПАРКУР",      "BUNNY PARKOUR" } },
@@ -49,20 +45,18 @@ public static class Loc
         get
         {
             int i = System.Array.IndexOf(codes, SaveSystem.Data.language);
-            return i < 0 ? 0 : i;   // неизвестный код -> казахский
+            return i < 0 ? 0 : i;
         }
     }
 
     public static string CurrentName => names[Index];
 
-    // Перевод одной строки. Нет в словаре -> оставляем как есть.
     public static string T(string en)
     {
         if (words.TryGetValue(en, out string[] w)) return w[Index];
         return en;
     }
 
-    // Кнопка языка: kk -> ru -> en -> kk. Сохраняем и перезагружаем сцену.
     public static void Next()
     {
         SaveSystem.Data.language = codes[(Index + 1) % codes.Length];
@@ -70,7 +64,6 @@ public static class Loc
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // Сразу после загрузки сцены (после Awake, до Start) переводим все тексты.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook()
     {

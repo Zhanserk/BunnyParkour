@@ -12,12 +12,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Assignment 14-15: вся ручная работа из RELEASE_STEPS.md одним скриптом.
-// Меню Bunny/Release/1..6. Нажимать по порядку. Каждый пункт можно повторять: дублей не будет.
-// Файл лежит в Editor, в сборку на телефон не попадает.
 public static class ReleaseSetup
 {
-    // ТОЛЬКО тестовые ID Google
     const string TestAndroidAppId = "ca-app-pub-3940256099942544~3347511713";
     const string TestIosAppId = "ca-app-pub-3940256099942544~1458002511";
     const string TestPublisher = "3940256099942544";
@@ -31,9 +27,7 @@ public static class ReleaseSetup
 
     static readonly string[] Levels = { "Level1", "Level2", "Level3" };
 
-    static int problems;   // счётчик для "6 Check All"
-
-    // ---------- общие мелочи ----------
+    static int problems;
 
     static void Report(bool ok, string text)
     {
@@ -51,7 +45,6 @@ public static class ReleaseSetup
         return null;
     }
 
-    // Настройки плагина рекламы: класс internal, поэтому через reflection
     static UnityEngine.Object LoadAdsSettings()
     {
         Type t = FindType("GoogleMobileAds.Editor.GoogleMobileAdsSettings");
@@ -60,7 +53,6 @@ public static class ReleaseSetup
         return m == null ? null : (UnityEngine.Object)m.Invoke(null, null);
     }
 
-    // Ищет объект по имени в открытой сцене, в том числе выключенный (панель паузы выключена)
     static GameObject Find(string name)
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -68,7 +60,6 @@ public static class ReleaseSetup
             .FirstOrDefault(g => g.name == name && g.scene == scene && !EditorUtility.IsPersistent(g));
     }
 
-    // Открывает каждую сцену, вызывает work, потом возвращает ту, что была открыта
     static void ForScenes(string[] names, bool save, Action<string> work)
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -87,7 +78,6 @@ public static class ReleaseSetup
         if (!string.IsNullOrEmpty(previous)) EditorSceneManager.OpenScene(previous);
     }
 
-    // Копия готовой кнопки (стиль, шрифт, звук клика), но без старых OnClick
     static GameObject CloneButton(GameObject source, Transform parent, string name, string text, Vector2 anchorPos, Vector2 size)
     {
         GameObject go = UnityEngine.Object.Instantiate(source, parent, false);
@@ -108,8 +98,6 @@ public static class ReleaseSetup
         rt.pivot = new Vector2(0.5f, 0.5f);
     }
 
-    // ---------- 1. плагин рекламы ----------
-
     [MenuItem("Bunny/Release/1 Check Ads Plugin")]
     public static void CheckAdsPlugin()
     {
@@ -129,8 +117,6 @@ public static class ReleaseSetup
         Debug.Log("OK: App ID выставлены (тестовые Google): Android и iOS");
     }
 
-    // ---------- 2. казахский шрифт ----------
-
     [MenuItem("Bunny/Release/2 Kazakh Font")]
     public static void KazakhFont()
     {
@@ -143,20 +129,17 @@ public static class ReleaseSetup
             noto = TMP_FontAsset.CreateFontAsset(ttf, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,
                                                  1024, 1024, AtlasPopulationMode.Dynamic, true);
             AssetDatabase.CreateAsset(noto, NotoAsset);
-            // Атлас и материал надо положить внутрь ассета, иначе после перезапуска Unity они пропадут
             noto.atlasTexture.name = "NotoSans-Black Atlas";
             AssetDatabase.AddObjectToAsset(noto.atlasTexture, noto);
             noto.material.name = "NotoSans-Black Material";
             AssetDatabase.AddObjectToAsset(noto.material, noto);
         }
 
-        // Заранее кладём в атлас все буквы казахского и русского (Dynamic дорисует остальное сам)
         string letters = "ӘәҒғҚқҢңӨөҰұҮүҺһІі" + string.Concat(Enumerable.Range('А', 64).Select(c => (char)c)) + "Ёё";
         noto.TryAddCharacters(letters, out string missing);
         if (!string.IsNullOrEmpty(missing)) Debug.LogWarning("Нет в шрифте: " + missing);
         EditorUtility.SetDirty(noto);
 
-        // Noto становится запасным шрифтом у LilitaOne: латиница Lilita, кириллица Noto
         TMP_FontAsset lilita = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LilitaAsset);
         if (lilita == null) { Debug.LogError("ПРОБЛЕМА: нет " + LilitaAsset); return; }
         if (!lilita.fallbackFontAssetTable.Contains(noto)) lilita.fallbackFontAssetTable.Add(noto);
@@ -165,8 +148,6 @@ public static class ReleaseSetup
         AssetDatabase.SaveAssets();
         Debug.Log("OK: шрифт " + NotoAsset + " создан и добавлен в Fallback у LilitaOne SDF");
     }
-
-    // ---------- 3. кнопки в главном меню ----------
 
     [MenuItem("Bunny/Release/3 Main Menu Buttons")]
     public static void MainMenuButtons()
@@ -177,14 +158,12 @@ public static class ReleaseSetup
             MenuButtons menu = UnityEngine.Object.FindAnyObjectByType<MenuButtons>();
             if (quit == null || menu == null) { Debug.LogError("ПРОБЛЕМА: в MainMenu нет QuitButton или MenuButtons"); return; }
 
-            // Старые копии удаляем, чтобы повторный запуск не плодил кнопки
             foreach (string old in new[] { "LanguageButton", "PrivacyButton" })
             {
                 GameObject g = Find(old);
                 if (g != null) UnityEngine.Object.DestroyImmediate(g);
             }
 
-            // Внизу в углах: слева язык, справа privacy. Баннер сверху, QUIT по центру - не пересекаются
             GameObject lang = CloneButton(quit, quit.transform.parent, "LanguageButton", "ҚАЗ", new Vector2(200, 90), new Vector2(300, 100));
             SetAnchor(lang.GetComponent<RectTransform>(), new Vector2(0, 0));
             lang.GetComponent<RectTransform>().anchoredPosition = new Vector2(200, 90);
@@ -193,7 +172,7 @@ public static class ReleaseSetup
             SetAnchor(priv.GetComponent<RectTransform>(), new Vector2(1, 0));
             priv.GetComponent<RectTransform>().anchoredPosition = new Vector2(-260, 90);
 
-            foreach (GameObject b in new[] { lang, priv })   // длинный текст (русский) должен влезать в кнопку
+            foreach (GameObject b in new[] { lang, priv })
             {
                 TMP_Text t = b.GetComponentInChildren<TMP_Text>(true);
                 t.enableAutoSizing = true;
@@ -212,8 +191,6 @@ public static class ReleaseSetup
         });
     }
 
-    // ---------- 4. экран смерти в Level1-3 ----------
-
     [MenuItem("Bunny/Release/4 Death Screen")]
     public static void DeathScreens()
     {
@@ -221,7 +198,7 @@ public static class ReleaseSetup
         {
             GameObject canvas = Find("Canvas");
             GameObject pause = Find("PausePanel");
-            GameObject restartSrc = Find("RestartButton");   // кнопка паузы: от неё берём стиль
+            GameObject restartSrc = Find("RestartButton");
             Health health = UnityEngine.Object.FindAnyObjectByType<Health>();
             if (canvas == null || pause == null || restartSrc == null || health == null)
             {
@@ -243,7 +220,6 @@ public static class ReleaseSetup
             so.FindProperty("health").objectReferenceValue = health;
             so.ApplyModifiedProperties();
 
-            // Сначала чистим OnClick, потом добавляем: повторный запуск не даёт дублей
             life.onClick = new Button.ButtonClickedEvent();
             restart.onClick = new Button.ButtonClickedEvent();
             UnityEventTools.AddPersistentListener(life.onClick, ds.OnLifeButton);
@@ -267,9 +243,8 @@ public static class ReleaseSetup
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
-        panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);   // тёмная, клики за панель не проходят
+        panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
 
-        // Заголовок: тот же шрифт, что у кнопок паузы
         TMP_Text style = restartSrc.GetComponentInChildren<TMP_Text>(true);
         GameObject title = new GameObject("DeathTitle", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         title.transform.SetParent(panel.transform, false);
@@ -289,11 +264,9 @@ public static class ReleaseSetup
         CloneButton(restartSrc, panel.transform, "LifeButton", "+1 life (ad)", new Vector2(0, 60), new Vector2(700, 140));
         CloneButton(restartSrc, panel.transform, "DeathRestartButton", "Restart", new Vector2(0, -120), new Vector2(700, 140));
 
-        panel.transform.SetAsLastSibling();   // поверх остального интерфейса
+        panel.transform.SetAsLastSibling();
         return panel;
     }
-
-    // ---------- 5. Player Settings ----------
 
     [MenuItem("Bunny/Release/5 Player Settings")]
     public static void PlayerSettingsSetup()
@@ -305,10 +278,9 @@ public static class ReleaseSetup
         PlayerSettings.Android.bundleVersionCode = 1;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
-        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);   // сначала IL2CPP, потом ARM64
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
-        // Иконка: копируем в Assets, ставим как Default Icon
         if (File.Exists(IconSource))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(IconPath));
@@ -323,14 +295,11 @@ public static class ReleaseSetup
         Debug.Log("OK: Player Settings выставлены (keystore не трогали: его создаёшь сам)");
     }
 
-    // ---------- 6. проверка всего ----------
-
     [MenuItem("Bunny/Release/6 Check All")]
     public static void CheckAll()
     {
         problems = 0;
 
-        // Реклама
         UnityEngine.Object settings = LoadAdsSettings();
         if (settings == null) Report(false, "GoogleMobileAdsSettings не найден");
         else
@@ -340,16 +309,13 @@ public static class ReleaseSetup
             Report(so.FindProperty("adMobIOSAppId").stringValue == TestIosAppId, "iOS App ID = тестовый");
         }
 
-        // Шрифт
         TMP_FontAsset noto = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NotoAsset);
         TMP_FontAsset lilita = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LilitaAsset);
         Report(noto != null, "NotoSans-Black SDF существует");
         Report(noto != null && lilita != null && lilita.fallbackFontAssetTable.Contains(noto), "Noto стоит в Fallback у LilitaOne SDF");
 
-        // Реальных рекламных ID в проекте быть не должно
         CheckNoRealAdIds();
 
-        // Player Settings
         Report(PlayerSettings.companyName == "Qoyan Studio", "Company Name");
         Report(PlayerSettings.productName == "Bunny Parkour", "Product Name");
         Report(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) == PackageName, "package name = " + PackageName);
@@ -360,12 +326,10 @@ public static class ReleaseSetup
         Report(PlayerSettings.Android.targetArchitectures == AndroidArchitecture.ARM64, "только ARM64");
         Report(AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath) != null, "иконка " + IconPath);
 
-        // .gitignore: keystore и сборки не должны попасть в git
         string ignore = File.ReadAllText(".gitignore");
         foreach (string pattern in new[] { "*.keystore", "*.jks", "*.aab", "*.apk" })
             Report(ignore.Contains(pattern), ".gitignore содержит " + pattern);
 
-        // Сцены (открываем по очереди, ничего не сохраняем)
         ForScenes(new[] { "MainMenu" }, false, _ => CheckMenu());
         ForScenes(Levels, false, CheckLevel);
 
@@ -374,7 +338,7 @@ public static class ReleaseSetup
 
     static void CheckNoRealAdIds()
     {
-        Regex real = new Regex("ca-app" + "-pub-(?!" + TestPublisher + ")");   // кусками, чтобы не найти самих себя
+        Regex real = new Regex("ca-app" + "-pub-(?!" + TestPublisher + ")");
         string[] ext = { ".cs", ".asset", ".json", ".unity", ".prefab", ".xml", ".txt", ".md", ".html" };
         int bad = 0;
         foreach (string dir in new[] { "Assets", "ProjectSettings" })

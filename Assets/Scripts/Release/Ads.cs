@@ -5,13 +5,8 @@ using GoogleMobileAds.Ump.Api;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Assignment 14-15, Part A: реклама AdMob.
-// Rewarded  - игрок сам жмёт "+1 life (ad)" после смерти, жизнь только в reward callback.
-// Interstitial - только между уровнями, не чаще 1 раза в 3 минуты.
-// Banner    - только в меню и на экране победы, в уровнях его нет.
 public class Ads : MonoBehaviour
 {
-    // ТОЛЬКО тестовые ID Google (начинаются с ca-app-pub-3940256099942544). Их можно нажимать.
 #if UNITY_IOS
     const string RewardedId = "ca-app-pub-3940256099942544/1712485313";
     const string InterId    = "ca-app-pub-3940256099942544/4411468910";
@@ -22,17 +17,16 @@ public class Ads : MonoBehaviour
     const string BannerId   = "ca-app-pub-3940256099942544/6300978111";
 #endif
 
-    const float InterCooldown = 180f;   // с, 3 минуты между полноэкранными рекламами
+    const float InterCooldown = 180f;
 
     public static Ads Instance { get; private set; }
 
     RewardedAd rewarded;
     InterstitialAd inter;
     BannerView banner;
-    bool started;                  // MobileAds.Initialize уже вызван
-    float lastFullScreenAd = 0f;   // 0 = старт игры: первая межстраничная не раньше 3 минут игры
+    bool started;
+    float lastFullScreenAd = 0f;
 
-    // Как SaveManager: объект сам создаётся до первой сцены и живёт всю игру.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Create()
     {
@@ -52,12 +46,11 @@ public class Ads : MonoBehaviour
         AskConsent();
     }
 
-    // ---------- Согласие (UMP), каждый запуск, до любой рекламы ----------
     void AskConsent()
     {
         ConsentInformation.Update(new ConsentRequestParameters(), (FormError updateError) =>
         {
-            if (updateError != null) { Debug.LogWarning("Consent: " + updateError.Message); return; }   // в этот запуск без рекламы
+            if (updateError != null) { Debug.LogWarning("Consent: " + updateError.Message); return; }
             ConsentForm.LoadAndShowConsentFormIfRequired((FormError formError) =>
             {
                 MobileAdsEventExecutor.ExecuteInUpdate(TryStartAds);
@@ -80,7 +73,6 @@ public class Ads : MonoBehaviour
         });
     }
 
-    // Кнопка "Privacy options" в меню (нужна только игрокам из EEA/UK)
     public bool PrivacyOptionsRequired =>
         ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
@@ -89,7 +81,6 @@ public class Ads : MonoBehaviour
         ConsentForm.ShowPrivacyOptionsForm((FormError e) => { if (e != null) Debug.LogWarning(e.Message); });
     }
 
-    // ---------- Rewarded: +1 жизнь ----------
     void LoadRewarded()
     {
         if (rewarded != null) { rewarded.Destroy(); rewarded = null; }
@@ -97,11 +88,11 @@ public class Ads : MonoBehaviour
         {
             if (error != null) { Debug.LogWarning("Rewarded not loaded: " + error); return; }
             rewarded = ad;
-            rewarded.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(LoadRewarded);   // сразу грузим следующую
+            rewarded.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(LoadRewarded);
         });
     }
 
-    public bool RewardReady => rewarded != null && rewarded.CanShowAd();   // кнопка видна только тогда
+    public bool RewardReady => rewarded != null && rewarded.CanShowAd();
 
     public void ShowRewarded(Action giveReward)
     {
@@ -109,12 +100,10 @@ public class Ads : MonoBehaviour
         lastFullScreenAd = Time.realtimeSinceStartup;
         rewarded.Show((Reward reward) =>
         {
-            // ЕДИНСТВЕННОЕ место, где даём награду: игрок досмотрел до конца
             MobileAdsEventExecutor.ExecuteInUpdate(giveReward);
         });
     }
 
-    // ---------- Interstitial: между уровнями ----------
     void LoadInterstitial()
     {
         if (inter != null) { inter.Destroy(); inter = null; }
@@ -126,10 +115,9 @@ public class Ads : MonoBehaviour
         });
     }
 
-    // Зовём ТОЛЬКО когда уровень пройден (естественная пауза), никогда посреди уровня
     public void ShowInterstitialBetweenLevels()
     {
-        bool cooledDown = Time.realtimeSinceStartup - lastFullScreenAd >= InterCooldown;   // 3 мин с ЛЮБОЙ рекламы
+        bool cooledDown = Time.realtimeSinceStartup - lastFullScreenAd >= InterCooldown;
         if (cooledDown && inter != null && inter.CanShowAd())
         {
             lastFullScreenAd = Time.realtimeSinceStartup;
@@ -137,7 +125,6 @@ public class Ads : MonoBehaviour
         }
     }
 
-    // ---------- Banner: только меню и победа ----------
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (started) UpdateBanner(scene);
@@ -156,7 +143,7 @@ public class Ads : MonoBehaviour
         }
         else if (banner != null)
         {
-            banner.Destroy();   // в уровне баннер не закрывает джойстик и HUD
+            banner.Destroy();
             banner = null;
         }
     }

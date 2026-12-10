@@ -12,13 +12,11 @@ public class MenuButtons : MonoBehaviour
     {
         SceneManager.LoadScene(0);
     }
-    // Assignment 14-15: политика конфиденциальности (публичная страница GitHub Pages)
     public void OpenPrivacyPolicy()
     {
         Application.OpenURL("https://zhanserk.github.io/BunnyParkour/privacy.html");
     }
 
-    // Assignment 14-15: окно согласия UMP ещё раз (для игроков из EEA/UK)
     public void PrivacyOptions()
     {
         if (Ads.Instance != null) Ads.Instance.ShowPrivacyOptions();
@@ -28,7 +26,7 @@ public class MenuButtons : MonoBehaviour
     {
         Application.Quit();
         Debug.Log("Quit");
-        
+
     }
 
 }

@@ -12,32 +12,32 @@ public class Hedgehog : MonoBehaviour
     [SerializeField] GameObject aimLaser;
     [SerializeField] TMP_Text stateLabel;
     [SerializeField] HedgehogStats stats;
-    [SerializeField] RandomSound aimSound;    // Assignment 12: писк прицела
-    [SerializeField] RandomSound shotSound;   // Assignment 12: выстрел
+    [SerializeField] RandomSound aimSound;
+    [SerializeField] RandomSound shotSound;
 
-    [SerializeField] bool usePool = true;     // Assignment 14-15: выключи -> старый Instantiate (для Profiler "до")
+    [SerializeField] bool usePool = true;
 
-    ObjectPool<Needle> pool;                  // Assignment 14-15: иголки создаются один раз и переиспользуются
+    ObjectPool<Needle> pool;
 
     State state;
     float timer;
     AudioSource voice;
-    Vector3 startForward;                      // ← мой: «перёд» в начале игры
+    Vector3 startForward;
 
-    void Awake()   // Assignment 14-15
+    void Awake()
     {
         pool = new ObjectPool<Needle>(
             createFunc: () => { Needle n = Instantiate(needle).GetComponent<Needle>(); n.pool = pool; return n; },
             actionOnGet: n => n.gameObject.SetActive(true),
             actionOnRelease: n => n.gameObject.SetActive(false),
-            actionOnDestroy: n => Destroy(n.gameObject),   // только если пул переполнен
+            actionOnDestroy: n => Destroy(n.gameObject),
             collectionCheck: true, defaultCapacity: 5, maxSize: 10);
     }
 
     void Start()
     {
         voice = GetComponent<AudioSource>();
-        startForward = transform.forward;      // ← мой: запомнить, куда смотрю
+        startForward = transform.forward;
         SetState(State.Idle);
     }
 
@@ -52,11 +52,11 @@ public class Hedgehog : MonoBehaviour
                 break;
 
             case State.Aim:
-                TurnToPlayer();                // ← мой: поворачиваюсь к зайцу
+                TurnToPlayer();
                 if (!PlayerInFront()) SetState(State.Idle);
                 else if (timer > stats.aimTime)
                 {
-                    Fire();   // Assignment 14-15
+                    Fire();
                     shotSound.Play(voice);
                     SetState(State.Cooldown);
                 }
@@ -68,20 +68,20 @@ public class Hedgehog : MonoBehaviour
         }
     }
 
-    void Fire()   // Assignment 14-15
+    void Fire()
     {
         if (usePool)
         {
-            Needle n = pool.Get();   // берёт выключенную иголку, новую создаёт только если свободных нет
+            Needle n = pool.Get();
             n.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
         }
         else
         {
-            Instantiate(needle, muzzle.position, muzzle.rotation);   // как было: мусор для GC каждый выстрел
+            Instantiate(needle, muzzle.position, muzzle.rotation);
         }
     }
 
-    bool PlayerInFront()                       // ← мой: дистанция + угол от «перёда»
+    bool PlayerInFront()
     {
         Vector3 toPlayer = player.position - transform.position;
         if (toPlayer.magnitude > stats.range) return false;
@@ -89,7 +89,7 @@ public class Hedgehog : MonoBehaviour
         return true;
     }
 
-    void TurnToPlayer()                        // ← мой: плавный поворот Slerp
+    void TurnToPlayer()
     {
         Vector3 dir = player.position - transform.position;
         dir.y = 0f;

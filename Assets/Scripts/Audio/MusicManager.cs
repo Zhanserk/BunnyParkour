@@ -1,28 +1,25 @@
 using System.Collections;
 using UnityEngine;
 
-// Музыка: один на всю игру, не уничтожается при смене сцен.
-// Два AudioSource: один затихает, другой нарастает (кроссфейд).
 public class MusicManager : MonoBehaviour
 {
-    public static MusicManager Instance { get; private set; }   // доступ из любого скрипта
+    public static MusicManager Instance { get; private set; }
 
-    [SerializeField] AudioSource sourceA;      // первый "проигрыватель" (группа Tracks)
-    [SerializeField] AudioSource sourceB;      // второй "проигрыватель" (группа Tracks)
-    [SerializeField] float fadeTime = 1f;      // с, длительность кроссфейда
+    [SerializeField] AudioSource sourceA;
+    [SerializeField] AudioSource sourceB;
+    [SerializeField] float fadeTime = 1f;
 
-    AudioSource current;    // кто сейчас играет
-    AudioSource other;      // кто свободен
-    Coroutine fade;         // идущий сейчас кроссфейд
+    AudioSource current;
+    AudioSource other;
+    Coroutine fade;
 
-    // Unity вызывает сам до первой сцены: создаём AudioRoot из папки Resources
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Create()
     {
-        if (Instance != null) return;                                  // уже есть
+        if (Instance != null) return;
         GameObject root = Instantiate(Resources.Load<GameObject>("AudioRoot"));
         root.name = "AudioRoot";
-        DontDestroyOnLoad(root);                                       // живёт между сценами
+        DontDestroyOnLoad(root);
     }
 
     void Awake()
@@ -32,13 +29,12 @@ public class MusicManager : MonoBehaviour
         other = sourceB;
     }
 
-    // Включить трек. Тот же самый трек заново не запускается.
     public void Play(AudioClip clip)
     {
         if (clip == null) return;
-        if (current.clip == clip && current.isPlaying) return;   // уже играет этот трек
+        if (current.clip == clip && current.isPlaying) return;
 
-        if (fade != null) StopCoroutine(fade);                   // прерываем старый переход
+        if (fade != null) StopCoroutine(fade);
 
         AudioSource from = current;
         AudioSource to = other;
@@ -53,11 +49,11 @@ public class MusicManager : MonoBehaviour
     IEnumerator CrossFade(AudioSource from, AudioSource to)
     {
         float startVolume = from.volume;
-        for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)   // unscaled: работает и на паузе
+        for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
         {
-            float k = t / fadeTime;               // от 0 до 1
-            to.volume = k;                        // новый нарастает
-            from.volume = startVolume * (1f - k); // старый затихает
+            float k = t / fadeTime;
+            to.volume = k;
+            from.volume = startVolume * (1f - k);
             yield return null;
         }
         to.volume = 1f;

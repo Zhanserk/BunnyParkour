@@ -5,7 +5,7 @@ public class HitStop : MonoBehaviour
 {
     static HitStop _instance;
 
-    [SerializeField] float stopTime = 0.05f;   // с
+    [SerializeField] float stopTime = 0.05f;
 
     bool _active;
 
@@ -20,8 +20,8 @@ public class HitStop : MonoBehaviour
     public static void Do()
     {
         if (!JuiceSwitch.On || _instance == null) return;
-        if (Time.timeScale == 0f) return;   
-        if (_instance._active) return;      
+        if (Time.timeScale == 0f) return;
+        if (_instance._active) return;
         _instance.StartCoroutine(_instance.Run());
     }
 

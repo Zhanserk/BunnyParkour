@@ -4,14 +4,14 @@ using UnityEngine;
 public class FpsCounter : MonoBehaviour
 {
     [SerializeField] TMP_Text label;
-    [SerializeField] float refreshTime = 0.5f;  
+    [SerializeField] float refreshTime = 0.5f;
     float _time;
     int _frames;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Setup()
     {
-        QualitySettings.vSyncCount = 0;  
+        QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
     }
 
