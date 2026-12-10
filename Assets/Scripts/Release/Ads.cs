@@ -25,6 +25,7 @@ public class Ads : MonoBehaviour
     InterstitialAd inter;
     BannerView banner;
     bool started;
+    volatile bool consentDone;
     float lastFullScreenAd = 0f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -48,20 +49,34 @@ public class Ads : MonoBehaviour
 
     void AskConsent()
     {
+#if UNITY_EDITOR
+        consentDone = true;
+        return;
+#else
         ConsentInformation.Update(new ConsentRequestParameters(), (FormError updateError) =>
         {
-            if (updateError != null) { Debug.LogWarning("Consent: " + updateError.Message); return; }
+            if (updateError != null) Debug.LogWarning("Ads: consent update error: " + updateError.Message);
             ConsentForm.LoadAndShowConsentFormIfRequired((FormError formError) =>
             {
-                MobileAdsEventExecutor.ExecuteInUpdate(TryStartAds);
+                if (formError != null) Debug.LogWarning("Ads: consent form error: " + formError.Message);
+                consentDone = true;
             });
         });
+#endif
+    }
+
+    void Update()
+    {
+        if (consentDone && !started) TryStartAds();
     }
 
     void TryStartAds()
     {
-        if (started || !ConsentInformation.CanRequestAds()) return;
+#if !UNITY_EDITOR
+        if (!ConsentInformation.CanRequestAds()) { Debug.LogWarning("Ads: no consent, no ads"); started = true; return; }
+#endif
         started = true;
+        Debug.Log("Ads: MobileAds.Initialize");
         MobileAds.Initialize((InitializationStatus status) =>
         {
             MobileAdsEventExecutor.ExecuteInUpdate(() =>
@@ -88,6 +103,7 @@ public class Ads : MonoBehaviour
         {
             if (error != null) { Debug.LogWarning("Rewarded not loaded: " + error); return; }
             rewarded = ad;
+            Debug.Log("Ads: rewarded loaded");
             rewarded.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(LoadRewarded);
         });
     }
@@ -111,6 +127,7 @@ public class Ads : MonoBehaviour
         {
             if (error != null) { Debug.LogWarning("Interstitial not loaded: " + error); return; }
             inter = ad;
+            Debug.Log("Ads: interstitial loaded");
             inter.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(LoadInterstitial);
         });
     }
