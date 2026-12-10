@@ -119,3 +119,25 @@ FpsCounter:  TMP text, updates every 0.5 s; static Setup() sets targetFrameRate 
 JuiceSetup (Assets/Editor, editor only): builds FX prefabs, Volume profile, fills Hero, Needle and the 5 scenes
 ```
 New changes in old scripts are marked with `// Assignment 13`.
+
+## Release (Assignment 14-15): ads, saves, languages, pooling
+
+```
+Ads (auto-created, DontDestroyOnLoad)
+  Start -> UMP consent -> CanRequestAds? -> MobileAds.Initialize -> load Rewarded + Interstitial
+  sceneLoaded -> MainMenu/Win: Banner ON, levels: Banner OFF
+
+Health.Die --> DeathScreen.Show (timeScale 0)
+  "+1 life (ad)" --> Ads.ShowRewarded(GiveLife) --reward callback only--> Health.Revive (hp 1, back to start if fell)
+  "Restart"      --> reload scene
+
+PlayerController (portal) --> LevelManager.Complete --> SaveSystem.Save (save.json)
+                          --> Ads.ShowInterstitialBetweenLevels (only if 3 min since last ad) --> next scene
+
+LanguageButton --> Loc.Next --> SaveSystem.Data.language --> SaveSystem.Save --> reload scene
+Loc (sceneLoaded) --> every TMP_Text: English text = key --> kk / ru / en
+Health, PlayerController, MainMenuUI --> Loc.T("HP"), Loc.T("Carrots"), Loc.T("LEVEL") for texts set in code
+
+Hedgehog --> ObjectPool<Needle>.Get (instead of Instantiate)
+Needle   --> pool.Release (instead of Destroy) after lifetime or hit
+```

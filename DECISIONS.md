@@ -149,3 +149,28 @@ and not on the iPhone or Unity Remote. Only checked: compile with 0 errors and t
 (prefab settings, empty fields, Volume and the camera Post Processing flag in all 5 scenes).
 
 STUDENT REVIEW: ...
+
+
+# DECISIONS - Assignment 14-15 (Release Sprint)
+
+2026-12-10  Started the release from main (full game weeks 9-13), new branch release/sprint. My hand-written
+A11 branch myy-11assidment stays for practice, it does not have sound (A12) and juice (A13).
+
+2026-12-10  A: Asked Claude for AdMob. Checked every ID starts with ca-app-pub-3940256099942544 (Google test IDs).
+The reward (+1 life) is given ONLY inside rewarded.Show(reward => ...), not in OnAdFullScreenContentClosed,
+so closing the ad early gives nothing and the death screen stays. One ad life per level try (usedLife).
+Interstitial only after a level is finished (LoadNext), and lastFullScreenAd starts at 0, so the first one
+comes after 3 minutes of play, not right after level 1. Banner only in MainMenu and Win, destroyed in levels
+so it never covers the joystick, jump button or HP.
+
+2026-12-10  B: Pooled the hedgehog needles (ObjectPool<Needle>, max 10). Needle Start() -> OnEnable() so the
+life timer resets every time it leaves the pool; Destroy -> pool.Release with an activeSelf guard against double
+release. Kept a usePool checkbox on Hedgehog to measure the Profiler before/after. Keystore lives outside the
+project folder; *.keystore, *.jks, *.aab, *.apk are in .gitignore.
+
+2026-12-10  C: The agent suggested the Unity Localization package. I chose a small own Loc class instead: the
+English text already in the scene is the key, Loc translates all TMP texts after a scene loads. Less setup, I can
+explain every line. LilitaOne has no Cyrillic, so Noto Sans Black (OFL, checked all 9 Kazakh letters) is added as
+a fallback font. Kazakh texts: [I read them myself / changed: ...].
+
+STUDENT REVIEW (A14-15): [write what you tested on the 2 phones and what you fixed]
