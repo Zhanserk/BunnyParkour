@@ -180,3 +180,14 @@ Problems on the way: the ads plugin class GoogleMobileAdsSettings is internal, s
 does not accept min SDK below 26 (API 24 is obsolete), so the check says 26, not 24. [after I run it: what went wrong / what I fixed]
 
 STUDENT REVIEW (A14-15): [write what you tested on the 2 phones and what you fixed]
+
+2026-12-10  Ads did not start at all: the agent called MobileAdsEventExecutor.ExecuteInUpdate before
+MobileAds.Initialize, but that executor only exists after Initialize. Fixed: the consent callback sets a flag,
+Ads.Update() starts the ads. In the Editor the Google test banner, interstitial and rewarded now show.
+
+2026-12-10  The Android build failed: the project path had Cyrillic letters ("Рабочий стол"), Android tools need
+ASCII. Moved the project to C:\Projects\BunnyParkour. Keystore passwords are not saved by Unity, I type them
+before each build. APK and signed AAB (IL2CPP, ARM64, version 1.0.0, code 1) are built.
+
+2026-12-10  No Android phone was available. Ads, languages and the death screen were tested in the Unity Editor;
+touch controls on my iPhone with Unity Remote. The APK is NOT tested on a real Android phone yet.
