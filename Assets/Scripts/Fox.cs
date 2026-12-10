@@ -98,3 +98,4 @@ public class Fox : MonoBehaviour
         if (next == State.Patrol) agent.SetDestination(points[i].position);
     }
 }
+// Fox
