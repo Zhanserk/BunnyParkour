@@ -2,8 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
-using JetBrains.Annotations;
-using Unity.VisualScripting;
 
 public class Health : MonoBehaviour
 {
@@ -14,15 +12,17 @@ public class Health : MonoBehaviour
 
     public TMP_Text hptext;
 
-    [SerializeField] RandomSound hurtSounds;   // Assignment 12: урон (2-3 варианта)
+    [SerializeField] RandomSound hurtSounds;
 
-    private bool _dead;   // Assignment 12: смерть засчитывается только один раз
+    private bool _dead;
 
-    [SerializeField] ParticleSystem hurtFx;       // Assignment 13: искры при уроне
-    [SerializeField] ParticleSystem deathFx;      // Assignment 13: вспышка при смерти
-    [SerializeField] float deathDelay = 0.4f;     // Assignment 13: с, сколько видна вспышка до рестарта
-    private HitFlash _flash;                      // Assignment 13
+    [SerializeField] ParticleSystem hurtFx;
+    [SerializeField] ParticleSystem deathFx;
+    [SerializeField] float deathDelay = 0.4f;
+    private HitFlash _flash;
 
+    [SerializeField] DeathScreen deathScreen;
+    private Vector3 _startPos;
 
     private AudioSource _audio;
 
@@ -30,47 +30,40 @@ public class Health : MonoBehaviour
 
     private Renderer[] _parts;
 
-
-
-
-
     void Awake()
     {
         _parts = GetComponentsInChildren<Renderer>();
         _audio = GetComponent<AudioSource>();
-        _flash = GetComponent<HitFlash>();   // Assignment 13
+        _flash = GetComponent<HitFlash>();
         hp = stats.maxHp;
     }
 
-
-
     void Start()
     {
+        _startPos = transform.position;
         Showhp();
 
- 
     }
 
     private void Showhp()
     {
-        hptext.text = "HP: " + hp;
+        hptext.text = Loc.T("HP") + ": " + hp;
 
     }
 
     public void Hurt()
     {
 
-        if (_safe || _dead)   // Assignment 13: после смерти урон уже не считаем
+        if (_safe || _dead)
         {
             return;
 
         }
 
         hp -= stats.hurtDamage;
-        if (hp > 0) hurtSounds.Play(_audio);   // Assignment 12: урон; при смерти звучит death
+        if (hp > 0) hurtSounds.Play(_audio);
         Showhp();
 
-        // Assignment 13: искры, вспышка, тряска и hit stop при каждом уроне
         JuiceSwitch.Spawn(hurtFx, transform.position + Vector3.up * 0.5f);
         if (_flash != null) _flash.Flash();
         CameraShake.Shake();
@@ -85,33 +78,50 @@ public class Health : MonoBehaviour
             StartCoroutine(Blink());
         }
 
-
-
-        
-    
     }
 
     public void Die()
     {
-        if (_dead) return;                       // Assignment 12
+        if (_dead) return;
         _dead = true;
-        SoundManager.Instance.PlayDeath();       // Assignment 12: смерть и проигрыш, звук не обрывается при перезагрузке
-        StopAllCoroutines();                     // Assignment 13: Blink больше не нужен
+        SoundManager.Instance.PlayDeath();
+        StopAllCoroutines();
         StartCoroutine(Restart());
     }
 
-    // Assignment 13: вспышка частиц, короткая пауза, потом рестарт как раньше
     private IEnumerator Restart()
     {
         if (JuiceSwitch.On)
         {
             JuiceSwitch.Spawn(deathFx, transform.position + Vector3.up * 0.5f);
             CameraShake.Shake();
-            for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = false;   // заяц "лопнул", остаётся вспышка
-            yield return new WaitForSecondsRealtime(deathDelay);                 // Realtime: не зависит от hit stop
+            for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = false;
+            yield return new WaitForSecondsRealtime(deathDelay);
         }
-        Time.timeScale = 1;   // если нажали паузу за эти 0.4 с, новая сцена не должна стоять
+        if (deathScreen != null)
+        {
+            deathScreen.Show();
+            yield break;
+        }
+        Time.timeScale = 1;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void Revive()
+    {
+        if (!_dead) return;
+        _dead = false;
+        hp = 1;
+        Showhp();
+        for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = true;
+
+        if (transform.position.y <= stats.fallDeathY)
+        {
+            transform.position = _startPos;
+            Rigidbody rb = GetComponent<Rigidbody>();
+            if (rb != null) rb.linearVelocity = Vector3.zero;
+        }
+        StartCoroutine(Blink());
     }
 
     private IEnumerator Blink()
@@ -129,7 +139,6 @@ public class Health : MonoBehaviour
         for(int i = 0 ; i < _parts.Length ; i++)
         {
             _parts[i].enabled =true;
-            
 
         }
         _safe = false;
@@ -137,8 +146,8 @@ public class Health : MonoBehaviour
     }
 
     public void Heal()
-    {   
-        
+    {
+
         if(hp < stats.maxHp)
         {
             hp = Mathf.Min(hp + stats.healAmount, stats.maxHp);
@@ -147,12 +156,5 @@ public class Health : MonoBehaviour
 
         }
     }
-    
-
-               
-
-
-
-
 
 }

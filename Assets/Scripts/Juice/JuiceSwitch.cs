@@ -6,14 +6,13 @@ public class JuiceSwitch : MonoBehaviour
 {
     public static bool On = true;
 
-    [SerializeField] TMP_Text label; 
+    [SerializeField] TMP_Text label;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatic() { On = true; }
 
     void Start() { Apply(); }
 
-    // Вызывается кнопкой
     public void Toggle()
     {
         On = !On;

@@ -10,9 +10,6 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Assignment 13: один раз создаёт все ассеты Juice и расставляет их по сценам.
-// Меню: Bunny / Setup Juice. Можно запускать повторно: уже готовое не дублируется.
-// Этот файл только для редактора (папка Editor), в сборку на телефон он не попадает.
 public static class JuiceSetup
 {
     const string FxDir = "Assets/Prefabs/FX";
@@ -41,11 +38,8 @@ public static class JuiceSetup
         Debug.Log("Juice setup done.");
     }
 
-    // ---------- частицы ----------
-
     static Material MakeMaterial()
     {
-        // Мягкая белая точка: альфа падает к краю
         string texPath = FxDir + "/FxDot.png";
         if (!File.Exists(texPath))
         {
@@ -78,11 +72,10 @@ public static class JuiceSetup
             AssetDatabase.CreateAsset(m, matPath);
         }
 
-        // То же, что делает Inspector: Surface Type = Transparent, Blending Mode = Additive
         m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
         m.SetColor("_BaseColor", Color.white);
-        m.SetFloat("_Surface", 1f);   // Transparent
-        m.SetFloat("_Blend", 2f);     // Additive
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 2f);
         m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
         m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
@@ -103,7 +96,6 @@ public static class JuiceSetup
         Color dust = new Color(0.85f, 0.75f, 0.55f, 0.7f);
         Dictionary<string, ParticleSystem> d = new Dictionary<string, ParticleSystem>();
 
-        //                                 цвет 1  цвет 2  шт  скорость   жизнь        размер        гравит. форма
         d["FX_Hit"]       = Make("FX_Hit",       orange, yellow, 20, 3f, 5f,     0.20f, 0.35f, 0.10f, 0.20f, 0f, Shape.Sphere,       mat);
         d["FX_Carrot"]    = Make("FX_Carrot",    new Color(1f, 0.7f, 0.1f), new Color(1f, 0.95f, 0.5f), 12, 1.5f, 3f, 0.30f, 0.50f, 0.08f, 0.16f, 0f, Shape.Sphere, mat);
         d["FX_Heart"]     = Make("FX_Heart",     new Color(1f, 0.35f, 0.6f), new Color(1f, 0.7f, 0.85f), 14, 1.5f, 3f, 0.30f, 0.50f, 0.10f, 0.18f, 0f, Shape.Sphere, mat);
@@ -125,9 +117,9 @@ public static class JuiceSetup
 
         var main = ps.main;
         main.duration = 0.1f;
-        main.loop = false;                                   // Looping off
+        main.loop = false;
         main.playOnAwake = true;
-        main.stopAction = ParticleSystemStopAction.Destroy;  // Stop Action = Destroy
+        main.stopAction = ParticleSystemStopAction.Destroy;
         main.maxParticles = 50;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.startLifetime = new ParticleSystem.MinMaxCurve(lifeMin, lifeMax);
@@ -136,7 +128,6 @@ public static class JuiceSetup
         main.gravityModifier = gravity;
         if (name == "FX_Confetti")
         {
-            // Конфетти: случайный цвет из радуги
             Gradient rainbow = new Gradient();
             rainbow.SetKeys(
                 new[] {
@@ -155,8 +146,8 @@ public static class JuiceSetup
         }
 
         var emission = ps.emission;
-        emission.rateOverTime = 0f;                          // Rate over Time = 0
-        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });   // один Burst
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
 
         var sh = ps.shape;
         switch (shape)
@@ -164,7 +155,7 @@ public static class JuiceSetup
             case Shape.HemisphereUp:
                 sh.shapeType = ParticleSystemShapeType.Hemisphere;
                 sh.radius = 0.25f;
-                sh.rotation = new Vector3(-90f, 0f, 0f);     // полусфера смотрит вверх
+                sh.rotation = new Vector3(-90f, 0f, 0f);
                 break;
             case Shape.ConeUp:
                 sh.shapeType = ParticleSystemShapeType.Cone;
@@ -178,7 +169,6 @@ public static class JuiceSetup
                 break;
         }
 
-        // Color over Lifetime: альфа 255 -> 0
         var col = ps.colorOverLifetime;
         col.enabled = true;
         Gradient fade = new Gradient();
@@ -187,7 +177,6 @@ public static class JuiceSetup
             new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
         col.color = new ParticleSystem.MinMaxGradient(fade);
 
-        // Size over Lifetime: 1 -> 0
         var size = ps.sizeOverLifetime;
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
@@ -203,12 +192,10 @@ public static class JuiceSetup
         return prefab.GetComponent<ParticleSystem>();
     }
 
-    // ---------- Volume ----------
-
     static VolumeProfile MakeProfile()
     {
         VolumeProfile existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ProfilePath);
-        if (existing != null) return existing;   // уже есть: значения можно крутить в Inspector
+        if (existing != null) return existing;
 
         VolumeProfile p = ScriptableObject.CreateInstance<VolumeProfile>();
         AssetDatabase.CreateAsset(p, ProfilePath);
@@ -216,7 +203,7 @@ public static class JuiceSetup
         Bloom bloom = p.Add<Bloom>(true);
         bloom.highQualityFiltering.Override(false);
         bloom.downscale.Override(BloomDownscaleMode.Quarter);
-        bloom.threshold.Override(1f);        // светится только то, что ярче 1
+        bloom.threshold.Override(1f);
         bloom.intensity.Override(0.4f);
 
         ColorAdjustments color = p.Add<ColorAdjustments>(true);
@@ -231,8 +218,6 @@ public static class JuiceSetup
         AssetDatabase.SaveAssets();
         return p;
     }
-
-    // ---------- префабы ----------
 
     static void SetupHero(Dictionary<string, ParticleSystem> fx)
     {
@@ -270,33 +255,27 @@ public static class JuiceSetup
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // ---------- сцены ----------
-
     static void SetupScene(string sceneName, VolumeProfile profile)
     {
         Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/" + sceneName + ".unity", OpenSceneMode.Single);
         bool isLevel = Object.FindFirstObjectByType<PlayerController>() != null;
 
-        // 1. Post Processing на камере
         Camera cam = Camera.main;
         UniversalAdditionalCameraData camData = cam.GetComponent<UniversalAdditionalCameraData>();
         camData.renderPostProcessing = true;
         EditorUtility.SetDirty(camData);
 
-        // 2. Global Volume
         GameObject volGo = GameObject.Find("Global Volume");
         if (volGo == null) volGo = new GameObject("Global Volume");
         Volume vol = GetOrAdd<Volume>(volGo);
         vol.isGlobal = true;
         vol.sharedProfile = profile;
 
-        // 3. Объект Juice: выключатель и hit stop
         GameObject juice = GameObject.Find("Juice");
         if (juice == null) juice = new GameObject("Juice");
         JuiceSwitch sw = GetOrAdd<JuiceSwitch>(juice);
         if (isLevel) GetOrAdd<HitStop>(juice);
 
-        // 4. Только уровни: тряска камеры, FPS и кнопка FX
         if (isLevel)
         {
             GetOrAdd<CameraShake>(cam.gameObject);
@@ -313,23 +292,21 @@ public static class JuiceSetup
         return c != null ? c : go.AddComponent<T>();
     }
 
-    // Внизу по центру: здесь нет ни HP, ни паузы, ни джойстика, ни кнопки прыжка. Внутри SafeArea.
     static void BuildHud(JuiceSwitch sw)
     {
         SafeArea safe = Object.FindFirstObjectByType<SafeArea>();
         Transform parent = safe != null ? safe.transform : Object.FindFirstObjectByType<Canvas>().transform;
 
-        TMP_Text hpText = parent.Find("HpText").GetComponent<TMP_Text>();       // берём шрифт отсюда
-        Image hpPanel = parent.Find("HpPanel").GetComponent<Image>();           // и вид плашки отсюда
+        TMP_Text hpText = parent.Find("HpText").GetComponent<TMP_Text>();
+        Image hpPanel = parent.Find("HpPanel").GetComponent<Image>();
         Image pauseImage = GameObject.Find("PauseButton").GetComponent<Image>();
         TMP_Text pauseText = pauseImage.GetComponentInChildren<TMP_Text>();
 
-        // --- FPS ---
         Transform fpsPanel = parent.Find("FpsPanel");
         if (fpsPanel == null) fpsPanel = NewUi("FpsPanel", parent).transform;
         Image bg = GetOrAdd<Image>(fpsPanel.gameObject);
         CopyLook(bg, hpPanel);
-        bg.raycastTarget = false;                                // не перехватывает нажатия
+        bg.raycastTarget = false;
         Place(fpsPanel.GetComponent<RectTransform>(), new Vector2(-150f, 30f), new Vector2(240f, 90f));
 
         TMP_Text fpsLabel = MakeLabel(fpsPanel, "FpsText", hpText, pauseText.color, 64f, "FPS 60");
@@ -337,7 +314,6 @@ public static class JuiceSetup
         FpsCounter counter = GetOrAdd<FpsCounter>(fpsPanel.gameObject);
         SetRefs(counter, ("label", fpsLabel));
 
-        // --- кнопка FX ON / OFF ---
         Transform fxBtn = parent.Find("FxButton");
         if (fxBtn == null) fxBtn = NewUi("FxButton", parent).transform;
         Image btnImage = GetOrAdd<Image>(fxBtn.gameObject);
@@ -369,7 +345,6 @@ public static class JuiceSetup
         to.color = from.color;
     }
 
-    // Якорь внизу по центру, pos - сдвиг от центра
     static void Place(RectTransform rt, Vector2 pos, Vector2 size)
     {
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
@@ -394,8 +369,6 @@ public static class JuiceSetup
         label.text = text;
         return label;
     }
-
-    // ---------- проверка ----------
 
     [MenuItem("Bunny/Check Juice")]
     public static void Check()

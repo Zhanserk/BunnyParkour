@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bunny Parkour - Script Map (Release)</title>
+<style>
+ body{margin:0;background:#0f1a2b;color:#eef3fb;font-family:"Segoe UI",Roboto,sans-serif}
+ h1{margin:18px 0 4px;text-align:center;font-size:30px} .sub{text-align:center;color:#9fb3cf;margin-bottom:14px}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 24px}
+ .card{background:#17263d;border-radius:14px;padding:14px 16px;border-top:5px solid var(--c)}
+ .card h2{margin:0 0 10px;font-size:20px;color:var(--c)}
+ .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+ .b{background:#22385a;border:1px solid #35507a;border-radius:8px;padding:6px 10px;font-weight:600;font-size:15px}
+ .s{background:#2d2440;border-color:#5b4a80}
+ .a{color:#ffd166;font-weight:700}
+ .n{color:#9fb3cf;font-size:13px;margin-top:6px}
+</style></head><body>
+<h1>Bunny Parkour: Sky Islands - Script Map</h1>
+<div class="sub">How ads, saves, languages and pooling connect · Assignment 14-15</div>
+<div class="grid">
+
+<div class="card" style="--c:#ff9f43"><h2>A · Ads (AdMob test IDs)</h2>
+ <div class="flow"><span class="b">Ads.Create()</span><span class="a">→</span><span class="b">UMP consent</span><span class="a">→</span><span class="b">MobileAds.Initialize</span><span class="a">→</span><span class="b">Load Rewarded + Interstitial</span></div>
+ <div class="flow"><span class="b">Health.Die</span><span class="a">→</span><span class="b">DeathScreen.Show</span><span class="a">→</span><span class="b">"+1 life (ad)"</span><span class="a">→</span><span class="b">Ads.ShowRewarded</span><span class="a">→ reward only →</span><span class="b">Health.Revive</span></div>
+ <div class="flow"><span class="b">sceneLoaded</span><span class="a">→</span><span class="b">MainMenu / Win: Banner ON</span><span class="b">Levels: Banner OFF</span></div>
+ <div class="n">Closed the ad early → no reward. Interstitial: only between levels, ≥ 180 s apart.</div></div>
+
+<div class="card" style="--c:#4ecdc4"><h2>Level end · Save</h2>
+ <div class="flow"><span class="b">PlayerController (portal)</span><span class="a">→</span><span class="b">LevelManager.Complete</span><span class="a">→</span><span class="b s">SaveSystem.Save</span><span class="a">→</span><span class="b">save.json</span></div>
+ <div class="flow"><span class="b">PlayerController.LoadNext</span><span class="a">→</span><span class="b">Ads.ShowInterstitialBetweenLevels</span><span class="a">→</span><span class="b">next scene</span></div>
+ <div class="n">save.json: unlocked level, best times, music/sfx volume, language.</div></div>
+
+<div class="card" style="--c:#a78bfa"><h2>C · Languages kk / ru / en</h2>
+ <div class="flow"><span class="b">LanguageButton.Next</span><span class="a">→</span><span class="b">Loc.Next</span><span class="a">→</span><span class="b s">SaveData.language</span><span class="a">→</span><span class="b">reload scene</span></div>
+ <div class="flow"><span class="b">sceneLoaded</span><span class="a">→</span><span class="b">Loc.TranslateScene</span><span class="a">→</span><span class="b">every TMP_Text: English = key</span></div>
+ <div class="flow"><span class="b">Health / PlayerController / MainMenuUI</span><span class="a">→</span><span class="b">Loc.T("HP"), Loc.T("Carrots"), Loc.T("LEVEL")</span></div>
+ <div class="n">Font: LilitaOne + fallback Noto Sans (ә ғ қ ң ө ұ ү һ і).</div></div>
+
+<div class="card" style="--c:#7bd389"><h2>B · Pooling · Build</h2>
+ <div class="flow"><span class="b">Hedgehog.Fire</span><span class="a">→</span><span class="b">pool.Get()</span><span class="a">→</span><span class="b">Needle flies</span><span class="a">→</span><span class="b">pool.Release()</span></div>
+ <div class="flow"><span class="b">usePool OFF</span><span class="a">=</span><span class="b">Instantiate / Destroy (garbage)</span></div>
+ <div class="flow"><span class="b">Signed AAB + APK</span><span class="b">IL2CPP · ARM64</span><span class="b">1.0.0 (code 1)</span><span class="b">keystore outside repo</span></div>
+ <div class="n">Needle: OnEnable resets life; activeSelf guard against double release.</div></div>
+
+</div></body></html>

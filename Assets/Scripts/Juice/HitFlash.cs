@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class HitFlash : MonoBehaviour
 {
-    [SerializeField] float flashTime = 0.13f;   // с, за сколько вспышка гаснет
+    [SerializeField] float flashTime = 0.13f;
 
     static readonly int FlashId = Shader.PropertyToID("_FlashAmount");
 
@@ -16,7 +16,6 @@ public class HitFlash : MonoBehaviour
     {
         _block = new MaterialPropertyBlock();
 
-        // Берём только те Renderer, у которых в материале есть _FlashAmount
         List<Renderer> list = new List<Renderer>();
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
         {
@@ -34,7 +33,6 @@ public class HitFlash : MonoBehaviour
 
     IEnumerator Fade()
     {
-        // Time.deltaTime: на hit stop вспышка стоит белой, потом гаснет
         for (float t = 0f; t < flashTime; t += Time.deltaTime)
         {
             SetFlash(1f - t / flashTime);
@@ -53,7 +51,6 @@ public class HitFlash : MonoBehaviour
         }
     }
 
-    // Убираем блок совсем: материал снова обычный
     void Clear()
     {
         foreach (Renderer r in _parts) r.SetPropertyBlock(null);

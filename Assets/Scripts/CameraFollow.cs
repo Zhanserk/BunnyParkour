@@ -8,22 +8,12 @@ public class CameraFollow : MonoBehaviour
 
    public float smooth = 5f;
 
-
-
-
-
     void LateUpdate()
     {
         Vector3 wanted = target.position + offset;
 
         transform.position  = Vector3.Lerp(transform.position , wanted , smooth * Time.deltaTime);
 
-
-
     }
-
-
-
-
 
 }

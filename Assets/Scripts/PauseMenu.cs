@@ -2,48 +2,44 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
-
 public class PauseMenu : MonoBehaviour
 {
     public GameObject pausePanel;
-    [SerializeField] AudioMixerSnapshot normalSnapshot;   // Assignment 12: обычный звук
-    [SerializeField] AudioMixerSnapshot pausedSnapshot;   // Assignment 12: музыка приглушённая на паузе
-    [SerializeField] float snapshotTime = 0.3f;           // Assignment 12: с, плавный переход (идёт и на паузе)
+    [SerializeField] AudioMixerSnapshot normalSnapshot;
+    [SerializeField] AudioMixerSnapshot pausedSnapshot;
+    [SerializeField] float snapshotTime = 0.3f;
 
     public void SetPaused(bool paused)
     {
         pausePanel.SetActive(paused);
-        (paused ? pausedSnapshot : normalSnapshot).TransitionTo(snapshotTime);   // Assignment 12
+        (paused ? pausedSnapshot : normalSnapshot).TransitionTo(snapshotTime);
 
         if(paused == true)
         {
-            HitStop.Cancel();   // Assignment 13: если шёл hit stop, он не должен потом снять паузу
+            HitStop.Cancel();
             Time.timeScale = 0;
         }
         else
         {
             Time.timeScale = 1;
-            
-        }
-        
-    }
 
+        }
+
+    }
 
     public void Restart()
     {
         Time.timeScale = 1;
-        normalSnapshot.TransitionTo(snapshotTime);   // Assignment 12
+        normalSnapshot.TransitionTo(snapshotTime);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-    }  
+    }
       public void ToMenu()
     {
         Time.timeScale = 1;
-        normalSnapshot.TransitionTo(snapshotTime);   // Assignment 12
+        normalSnapshot.TransitionTo(snapshotTime);
         SceneManager.LoadScene(0);
-        
 
     }
-
 
 }

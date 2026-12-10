@@ -10,8 +10,8 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] Button[] levelButtons;
     [SerializeField] TMP_Text[] levelLabels;
     [UnityEngine.Serialization.FormerlySerializedAs("volumeSlider")]
-    [SerializeField] Slider musicSlider;   // Assignment 12: громкость музыки
-    [SerializeField] Slider sfxSlider;     // Assignment 12: громкость эффектов
+    [SerializeField] Slider musicSlider;
+    [SerializeField] Slider sfxSlider;
     [SerializeField] GameObject confirmPanel;
     [SerializeField] Color lockedColor = new Color(0.45f, 0.45f, 0.45f, 1f);
 
@@ -26,8 +26,8 @@ public class MainMenuUI : MonoBehaviour
 
     void Start()
     {
-        musicSlider.SetValueWithoutNotify(SaveSystem.Data.musicVolume);   // Assignment 12
-        sfxSlider.SetValueWithoutNotify(SaveSystem.Data.sfxVolume);       // Assignment 12
+        musicSlider.SetValueWithoutNotify(SaveSystem.Data.musicVolume);
+        sfxSlider.SetValueWithoutNotify(SaveSystem.Data.sfxVolume);
         confirmPanel.SetActive(false);
         Refresh();
     }
@@ -45,14 +45,14 @@ public class MainMenuUI : MonoBehaviour
 
             if (!unlocked)
             {
-                levelLabels[i].text = "Locked";
+                levelLabels[i].text = Loc.T("Locked");
             }
             else
             {
                 float best = save.bestTimes[number - 1];
-                string text = "LEVEL " + number;
+                string text = Loc.T("LEVEL") + " " + number;
                 if (best > 0f)
-                    text += "\n<size=70%>Best " + best.ToString("0.0", CultureInfo.InvariantCulture) + " s</size>";
+                    text += "\n<size=70%>" + Loc.T("Best") + " " + best.ToString("0.0", CultureInfo.InvariantCulture) + " " + Loc.T("s") + "</size>";
                 levelLabels[i].text = text;
             }
         }
@@ -63,21 +63,18 @@ public class MainMenuUI : MonoBehaviour
         SceneManager.LoadScene(levels[index].sceneName);
     }
 
-    // Assignment 12: слайдер музыки
     public void OnMusicChanged(float value)
     {
         SaveSystem.Data.musicVolume = value;
         ApplyAndSave();
     }
 
-    // Assignment 12: слайдер эффектов
     public void OnSfxChanged(float value)
     {
         SaveSystem.Data.sfxVolume = value;
         ApplyAndSave();
     }
 
-    // Assignment 12: сразу применить к микшеру и сохранить
     void ApplyAndSave()
     {
         SoundManager.Instance.ApplyVolumes();
