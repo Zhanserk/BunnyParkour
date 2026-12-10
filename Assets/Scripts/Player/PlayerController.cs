@@ -184,7 +184,7 @@ public class PlayerController : MonoBehaviour
 
     public void SetCarrotGoal(int goal)
     {
-        Debug.Log("пришёл конверт: " + goal);
+        // Debug.Log("пришёл конверт: " + goal);
         
         _totalcarrot = goal;
 
