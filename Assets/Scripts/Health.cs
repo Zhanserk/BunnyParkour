@@ -23,6 +23,8 @@ public class Health : MonoBehaviour
 
     [SerializeField] DeathScreen deathScreen;
     private Vector3 _startPos;
+    private Collider _platform;
+    private Vector3 _offset;
 
     private AudioSource _audio;
 
@@ -115,13 +117,28 @@ public class Health : MonoBehaviour
         Showhp();
         for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = true;
 
-        if (transform.position.y <= stats.fallDeathY)
-        {
-            transform.position = _startPos;
-            Rigidbody rb = GetComponent<Rigidbody>();
-            if (rb != null) rb.linearVelocity = Vector3.zero;
-        }
+        Vector3 point = _startPos;
+        if (_platform != null) point = _platform.bounds.center + _offset;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.None;
+        transform.position = point;
+        rb.position = point;
+        rb.linearVelocity = Vector3.zero;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
         StartCoroutine(Blink());
+    }
+
+    void OnCollisionStay(Collision other)
+    {
+        if (_dead || other.gameObject.tag != "Ground") return;
+        if (other.GetContact(0).normal.y < 0.5f) return;
+
+        _platform = other.collider;
+        _offset = transform.position - _platform.bounds.center;
+        _offset.x *= 0.5f;
+        _offset.z *= 0.5f;
+        _offset.y = _platform.bounds.extents.y + 0.1f;
     }
 
     private IEnumerator Blink()
