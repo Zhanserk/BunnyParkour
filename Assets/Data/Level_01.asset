@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: LEVEL 1 - EASY
   sceneName: Level1
   spawnPosition: {x: 0, y: 0.05, z: -1.5}
-  carrotsGoal: 3
+  carrotsGoal: 5
   parTime: 60

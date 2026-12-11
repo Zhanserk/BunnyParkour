@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: LEVEL 2 - MEDIUM
   sceneName: Level2
   spawnPosition: {x: 0, y: 0.05, z: -1}
-  carrotsGoal: 3
+  carrotsGoal: 6
   parTime: 90

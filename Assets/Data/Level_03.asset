@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: LEVEL 3 - HARD
   sceneName: Level3
   spawnPosition: {x: 0, y: 0.05, z: 0}
-  carrotsGoal: 3
+  carrotsGoal: 7
   parTime: 150
