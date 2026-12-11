@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -34,6 +35,8 @@ public class PlayerController : MonoBehaviour
 
     private bool _isGround;
     private bool _bounceJumpAvailable;
+    private bool _ignoreGroundUntilDescending;
+    private readonly HashSet<Collider> _groundContacts = new HashSet<Collider>();
 
     public TMP_Text carrottext;
 
@@ -73,6 +76,14 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (_rd.linearVelocity.y <= 0f)
+        {
+            _ignoreGroundUntilDescending = false;
+        }
+
+        _groundContacts.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+        _isGround = _groundContacts.Count > 0;
+
         _rd.linearVelocity = (new Vector3 (_move.x  * stats.moveSpeed, _rd.linearVelocity.y , _move.y * stats.moveSpeed));
         if(_move.magnitude > 0.1f)
         {
@@ -107,7 +118,9 @@ public class PlayerController : MonoBehaviour
         }
 
         _bounceJumpAvailable = false;
+        _groundContacts.Clear();
         _isGround = false;
+        _ignoreGroundUntilDescending = true;
         _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.jumpSpeed , _rd.linearVelocity.z  );
         jumpSounds.Play(_audio);
         JuiceSwitch.Spawn(dustFx, transform.position + Vector3.up * 0.05f);
@@ -120,19 +133,56 @@ public class PlayerController : MonoBehaviour
         current.y = speed;
         _rd.linearVelocity = current;
 
+        _groundContacts.Clear();
         _isGround = false;
+        _ignoreGroundUntilDescending = true;
         _bounceJumpAvailable = true;
     }
 
     public void ResetAfterFall()
     {
+        _groundContacts.Clear();
+        _ignoreGroundUntilDescending = false;
         _isGround = false;
         _bounceJumpAvailable = false;
     }
 
+    // Only the upper surface of an island counts as ground.
+    bool HasGroundContact(Collision collision)
+    {
+        if (!collision.gameObject.CompareTag("Ground")) return false;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.5f) return true;
+        }
+
+        return false;
+    }
+
+    void UpdateGroundContact(Collision collision, bool supported)
+    {
+        if (_ignoreGroundUntilDescending) supported = false;
+
+        if (supported)
+        {
+            _groundContacts.Add(collision.collider);
+            _bounceJumpAvailable = false;
+        }
+        else
+        {
+            _groundContacts.Remove(collision.collider);
+        }
+
+        _isGround = _groundContacts.Count > 0;
+    }
+
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.tag == "Ground" && Mathf.Abs(collision.relativeVelocity.y) > landMinSpeed)
+        bool supported = HasGroundContact(collision);
+        UpdateGroundContact(collision, supported);
+
+        if (supported && !_ignoreGroundUntilDescending && Mathf.Abs(collision.relativeVelocity.y) > landMinSpeed)
         {
             _audio.pitch = 1f;
             _audio.PlayOneShot(landSound);
@@ -140,24 +190,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-     void OnCollisionStay(Collision other) {
-        if(other.gameObject.tag == "Ground")
-        {
-            _isGround = true;
-            if (_rd.linearVelocity.y <= 0f)
-            {
-                _bounceJumpAvailable = false;
-            }
-        }
+    void OnCollisionStay(Collision collision)
+    {
+        UpdateGroundContact(collision, HasGroundContact(collision));
     }
 
     void OnCollisionExit(Collision collision)
     {
-       if(collision.gameObject.tag == "Ground")
-        {
-            _isGround = false;
-
-        }
+        _groundContacts.Remove(collision.collider);
+        _isGround = _groundContacts.Count > 0;
     }
 
     void ShowCarrots()
