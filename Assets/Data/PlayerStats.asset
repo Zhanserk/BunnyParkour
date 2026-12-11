@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: PlayerStats
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   moveSpeed: 6
+  moveDeadzone: 0.15
   jumpSpeed: 8
+  doubleJumpSpeed: 6
+  coyoteTime: 0.12
+  jumpBufferTime: 0.12
   maxHp: 3
   hurtDamage: 1
   healAmount: 1
