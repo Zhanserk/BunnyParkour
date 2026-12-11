@@ -34,7 +34,7 @@ public class PlayerController : MonoBehaviour
     private Animator _anim;
 
     private bool _isGround;
-    private bool _bounceJumpAvailable;
+    private bool _airJumpAvailable;
     private bool _ignoreGroundUntilDescending;
     private float _coyoteTimer;
     private float _jumpBufferTimer;
@@ -138,18 +138,23 @@ public class PlayerController : MonoBehaviour
 
     private void TryJump()
     {
-        if (!_isGround && _coyoteTimer <= 0f && !_bounceJumpAvailable)
+        bool groundJump = _isGround || _coyoteTimer > 0f;
+        float jumpSpeed = stats.jumpSpeed;
+
+        if (!groundJump)
         {
-            return;
+            if (!_airJumpAvailable) return;
+
+            _airJumpAvailable = false;
+            jumpSpeed = stats.doubleJumpSpeed;
         }
 
         _jumpBufferTimer = 0f;
         _coyoteTimer = 0f;
-        _bounceJumpAvailable = false;
         _groundContacts.Clear();
         _isGround = false;
         _ignoreGroundUntilDescending = true;
-        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.jumpSpeed , _rd.linearVelocity.z  );
+        _rd.linearVelocity = new Vector3(_rd.linearVelocity.x, jumpSpeed, _rd.linearVelocity.z);
         jumpSounds.Play(_audio);
         JuiceSwitch.Spawn(dustFx, transform.position + Vector3.up * 0.05f);
 
@@ -165,7 +170,7 @@ public class PlayerController : MonoBehaviour
         _groundContacts.Clear();
         _isGround = false;
         _ignoreGroundUntilDescending = true;
-        _bounceJumpAvailable = true;
+        _airJumpAvailable = true;
     }
 
     public void ResetAfterFall()
@@ -175,7 +180,7 @@ public class PlayerController : MonoBehaviour
         _groundContacts.Clear();
         _ignoreGroundUntilDescending = false;
         _isGround = false;
-        _bounceJumpAvailable = false;
+        _airJumpAvailable = false;
     }
 
     // Only the upper surface of an island counts as ground.
@@ -199,7 +204,7 @@ public class PlayerController : MonoBehaviour
         {
             _groundContacts.Add(collision.collider);
             _coyoteTimer = stats.coyoteTime;
-            _bounceJumpAvailable = false;
+            _airJumpAvailable = true;
         }
         else
         {
