@@ -191,3 +191,14 @@ before each build. APK and signed AAB (IL2CPP, ARM64, version 1.0.0, code 1) are
 
 2026-12-10  No Android phone was available. Ads, languages and the death screen were tested in the Unity Editor;
 touch controls on my iPhone with Unity Remote. The APK is NOT tested on a real Android phone yet.
+
+
+# DECISIONS - Final Exam
+
+2026-12-11  Zhanserik: asked Claude Code to make the three levels bigger without changing game scripts. It built them in a
+copy of the project with a Unity editor script (not in the repo) and added islands, spinners, hammers, spike traps,
+mountains and clouds. Carrots per level went from 3 to 5 / 6 / 7. The moving obstacles use Animator clips, no new scripts.
+
+2026-12-11  Checked in the Unity Editor by a test bot: it jumped between the new islands, rode the new platforms and was
+hurt by each new obstacle type. NOT tested yet: playing the levels by hand, FPS and the game on a phone. Open problem:
+the levels are long now, but a fall still restarts the level, so Rustam and Zharylkasyn add checkpoints.
