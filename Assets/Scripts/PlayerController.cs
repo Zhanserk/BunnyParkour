@@ -33,6 +33,7 @@ public class PlayerController : MonoBehaviour
     private Animator _anim;
 
     private bool _isGround;
+    private bool _bounceJumpAvailable;
 
     public TMP_Text carrottext;
 
@@ -82,9 +83,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if(transform.position.y <= stats.fallDeathY)
+        if(_rd.position.y <= stats.fallDeathY)
         {
-            _health.Die();
+            _health.Fall();
 
         }
 
@@ -100,16 +101,33 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump()
     {
-        if(!_isGround)
+        if (!_isGround && !_bounceJumpAvailable)
         {
             return;
-
         }
 
+        _bounceJumpAvailable = false;
+        _isGround = false;
         _rd.linearVelocity = new Vector3(_rd.linearVelocity.x , stats.jumpSpeed , _rd.linearVelocity.z  );
         jumpSounds.Play(_audio);
         JuiceSwitch.Spawn(dustFx, transform.position + Vector3.up * 0.05f);
 
+    }
+
+    public void Bounce(float speed)
+    {
+        Vector3 current = _rd.linearVelocity;
+        current.y = speed;
+        _rd.linearVelocity = current;
+
+        _isGround = false;
+        _bounceJumpAvailable = true;
+    }
+
+    public void ResetAfterFall()
+    {
+        _isGround = false;
+        _bounceJumpAvailable = false;
     }
 
     void OnCollisionEnter(Collision collision)
@@ -126,6 +144,10 @@ public class PlayerController : MonoBehaviour
         if(other.gameObject.tag == "Ground")
         {
             _isGround = true;
+            if (_rd.linearVelocity.y <= 0f)
+            {
+                _bounceJumpAvailable = false;
+            }
         }
     }
 
