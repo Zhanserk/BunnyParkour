@@ -36,6 +36,8 @@ public class PlayerController : MonoBehaviour
     private bool _isGround;
     private bool _bounceJumpAvailable;
     private bool _ignoreGroundUntilDescending;
+    private float _coyoteTimer;
+    private float _jumpBufferTimer;
     private readonly HashSet<Collider> _groundContacts = new HashSet<Collider>();
 
     public TMP_Text carrottext;
@@ -82,7 +84,25 @@ public class PlayerController : MonoBehaviour
         }
 
         _groundContacts.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
-        _isGround = _groundContacts.Count > 0;
+        RefreshGroundState();
+
+        if (_isGround)
+        {
+            _coyoteTimer = stats.coyoteTime;
+        }
+        else
+        {
+            _coyoteTimer = Mathf.Max(0f, _coyoteTimer - Time.fixedDeltaTime);
+        }
+
+        if (_jumpBufferTimer > 0f)
+        {
+            TryJump();
+            if (_jumpBufferTimer > 0f)
+            {
+                _jumpBufferTimer = Mathf.Max(0f, _jumpBufferTimer - Time.fixedDeltaTime);
+            }
+        }
 
         _rd.linearVelocity = (new Vector3 (_move.x  * stats.moveSpeed, _rd.linearVelocity.y , _move.y * stats.moveSpeed));
         if(_move.magnitude > 0.1f)
@@ -112,11 +132,19 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump()
     {
-        if (!_isGround && !_bounceJumpAvailable)
+        _jumpBufferTimer = stats.jumpBufferTime;
+        TryJump();
+    }
+
+    private void TryJump()
+    {
+        if (!_isGround && _coyoteTimer <= 0f && !_bounceJumpAvailable)
         {
             return;
         }
 
+        _jumpBufferTimer = 0f;
+        _coyoteTimer = 0f;
         _bounceJumpAvailable = false;
         _groundContacts.Clear();
         _isGround = false;
@@ -133,6 +161,7 @@ public class PlayerController : MonoBehaviour
         current.y = speed;
         _rd.linearVelocity = current;
 
+        _coyoteTimer = 0f;
         _groundContacts.Clear();
         _isGround = false;
         _ignoreGroundUntilDescending = true;
@@ -141,6 +170,8 @@ public class PlayerController : MonoBehaviour
 
     public void ResetAfterFall()
     {
+        _coyoteTimer = 0f;
+        _jumpBufferTimer = 0f;
         _groundContacts.Clear();
         _ignoreGroundUntilDescending = false;
         _isGround = false;
@@ -167,6 +198,7 @@ public class PlayerController : MonoBehaviour
         if (supported)
         {
             _groundContacts.Add(collision.collider);
+            _coyoteTimer = stats.coyoteTime;
             _bounceJumpAvailable = false;
         }
         else
@@ -174,7 +206,7 @@ public class PlayerController : MonoBehaviour
             _groundContacts.Remove(collision.collider);
         }
 
-        _isGround = _groundContacts.Count > 0;
+        RefreshGroundState();
     }
 
     void OnCollisionEnter(Collision collision)
@@ -198,6 +230,11 @@ public class PlayerController : MonoBehaviour
     void OnCollisionExit(Collision collision)
     {
         _groundContacts.Remove(collision.collider);
+        RefreshGroundState();
+    }
+
+    private void RefreshGroundState()
+    {
         _isGround = _groundContacts.Count > 0;
     }
 
