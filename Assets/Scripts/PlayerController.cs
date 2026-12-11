@@ -126,7 +126,17 @@ public class PlayerController : MonoBehaviour
 
     public void OnMove(InputValue value)
     {
-        _move = value.Get<Vector2>();
+        Vector2 input = value.Get<Vector2>();
+        float deadzone = Mathf.Clamp01(stats.moveDeadzone);
+
+        if (input.magnitude < deadzone)
+        {
+            _move = Vector2.zero;
+        }
+        else
+        {
+            _move = input;
+        }
 
     }
 

@@ -4,6 +4,7 @@ using UnityEngine;
 public class PlayerStats : ScriptableObject
 {
     public float moveSpeed = 6f;
+    [Range(0f, 1f)] public float moveDeadzone = 0.15f;
     public float jumpSpeed = 8f;
     public float doubleJumpSpeed = 6f;
     public float coyoteTime = 0.12f;
