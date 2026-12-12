@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerStats
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   moveSpeed: 6
-  jumpSpeed: 8
+  jumpSpeed: 7
   maxHp: 3
   hurtDamage: 1
   healAmount: 1
