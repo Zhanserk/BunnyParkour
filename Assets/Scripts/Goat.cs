@@ -10,6 +10,8 @@ public class Goat : MonoBehaviour
     [SerializeField] GameObject dashLane;
     [SerializeField] TMP_Text stateLabel;
     [SerializeField] GoatStats stats;
+    [SerializeField]  ParticleSystem  defeatFx;
+
 
     NavMeshAgent agent;
     State state;
@@ -21,6 +23,9 @@ public class Goat : MonoBehaviour
     Vector3 dashDir;
     float dashed;
     bool hasHit;
+
+    int hits;
+
 
     void Start()
     {
@@ -115,5 +120,22 @@ public class Goat : MonoBehaviour
         if (dir == Vector3.zero) return;
         Quaternion look = Quaternion.LookRotation(dir);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, stats.turnSpeed * Time.deltaTime);
+    }
+
+    public void OnStomped()
+    {
+
+
+        hits++;
+        if(hits >= stats.stompsToDefeat)
+        {
+            JuiceSwitch.Spawn(defeatFx , transform.position + Vector3.up * 0.5f);
+            gameObject.SetActive(false);
+            return;
+
+
+        }
+        SetState(State.Stunned);
+
     }
 }

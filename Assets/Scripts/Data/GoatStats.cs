@@ -18,4 +18,7 @@ public class GoatStats : ScriptableObject
         public float returnSpeed = 3.5f;
         public float returnTurnSpeed = 720f;
         public float arriveDistance = 0.3f;
+
+        public int stompsToDefeat = 2;
+        
 }
