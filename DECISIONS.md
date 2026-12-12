@@ -274,3 +274,23 @@ the code and corrected my answers, so that I can explain it at the exam.
 2026-12-12  NOT done yet: new enemies on the levels and new time runs with them.
 NOT tested: the game on a phone with these changes. Claude Code did not check the jump pads on Level2 and Level3, the
 number of stars shown in the menu, or the whole Level2 and Level3 after the platforms were moved.
+
+### 2026-12-13 — Rustam: Levels & Balance
+
+2026-12-13  Enemies on the levels. I asked for one enemy type per level: the fox on Level1 (Island10, before the portal),
+the goat on Level2 (Island13), hedgehogs on Level3. The old fox and goat were removed from Level3. Each island with a
+walking enemy has its own NavMeshSurface. The enemy scripts and prefabs of the fox and the goat are Zhanserik's.
+
+2026-12-13  Wolf at the end of Level3 (Arena), no new scripts. It uses the same Fox.cs with other numbers (WolfStats:
+sees 8 m, 3 stomps to defeat). The walk animation comes with the Kenney model. Claude Code made the attack animation: a
+Timeline on the red WarnRing. Fox.cs turns the ring on only in the Attack state, so the attack plays at the right moment.
+Weak point: without a script the wolf also moves its legs while it rests or is stunned.
+
+2026-12-13  Claude Code first put one hedgehog behind the grey rock, where it was not visible but could shoot. It saw
+this in Play and moved the hedgehog to the side. It placed everything with a temporary editor tool, which is deleted.
+Checked in the Editor, with the bunny moved next to each enemy: all enemies attack, 3 stomps defeat the wolf.
+NOT tested: the whole levels from start to end with enemies, new time runs, the phone.
+
+2026-12-13  I noticed that the hedgehog shot through the grey rock on Level3. Needle.cs stops a needle only at objects
+with the tag Ground, and the rock was Untagged. Fix without code: the tag of the rock is now Ground. Checked in Play: the
+bunny stood behind the rock for about 9 seconds and HP stayed 3. The red aim line still goes through the rock.
