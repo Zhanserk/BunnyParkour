@@ -20,5 +20,7 @@ public class GoatStats : ScriptableObject
         public float arriveDistance = 0.3f;
 
         public int stompsToDefeat = 2;
+
+
         
 }

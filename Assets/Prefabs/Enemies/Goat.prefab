@@ -1362,6 +1362,8 @@ GameObject:
   - component: {fileID: 5737509510431658567}
   - component: {fileID: 8787290558591837300}
   - component: {fileID: 683212535485636396}
+  - component: {fileID: 2461106692516780134}
+  - component: {fileID: 5379615751187257582}
   m_Layer: 8
   m_Name: Goat
   m_TagString: Untagged
@@ -1549,6 +1551,51 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &2461106692516780134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5625195554985678185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defe626ab707b99429a3219f812140d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Goat
+  player: {fileID: 0}
+  dashLane: {fileID: 6099516220563741488}
+  stateLabel: {fileID: 9098168430286458786}
+  stats: {fileID: 11400000, guid: 02d7c09673e051c408bc2e32d6a154c4, type: 2}
+  defeatFx: {fileID: 2709163181284714232, guid: 9cdfeff3c13f0db49b6e94585021935a, type: 3}
+--- !u!114 &5379615751187257582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5625195554985678185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8743015ba11ce04b96c4e2bd5f4ca2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Stomp
+  stats: {fileID: 11400000, guid: 1d55b0b2c396c8d4c888bf4d23f52799, type: 2}
+  onStopm:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2461106692516780134}
+        m_TargetAssemblyTypeName: Goat, Assembly-CSharp
+        m_MethodName: OnStomped
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &5652692943046147273
 GameObject:
   m_ObjectHideFlags: 0
@@ -2204,7 +2251,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8245912265053006202}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2307,7 +2354,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
