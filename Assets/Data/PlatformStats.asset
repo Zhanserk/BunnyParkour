@@ -14,3 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlatformStats
   padSpeed: 12
   squashTime: 0.3
+  shakeTime: 0.5
+  fallSpeed: 10
+  fallTime: 1
+  returnTime: 2

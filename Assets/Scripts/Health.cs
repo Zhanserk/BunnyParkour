@@ -166,6 +166,7 @@ public class Health : MonoBehaviour
     {
         if (_dead || other.gameObject.tag != "Ground") return;
         if (other.GetContact(0).normal.y < 0.5f) return;
+        if (other.gameObject.GetComponent<FallingPlatform>() != null) return;
 
         _platform = other.collider;
         _offset = transform.position - _platform.bounds.center;
