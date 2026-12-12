@@ -302,3 +302,10 @@ level is 35 m shorter. Claude Code did it with a temporary editor tool, which is
 secret heart island to the wrong place; it saw this in the Game view and put it back.
 Checked in Play, with the bunny moved to each place: the fox patrols, chases and bites, the jump to the hedgehog island
 works, the hedgehog shoots, the wolf chases. NOT tested: both whole levels from start to end, new time runs, the phone.
+
+2026-12-13  First time runs with enemies, in the Editor: Level1 41.6 and 38.9 s, Level2 88.7 s, Level3 97.7 and 98.5 s.
+Only one Level1 run gives 3 stars, and the Level2 run gives 1 star. That is only one or two runs per level, so I did not
+change parTime yet. The last Level3 run was made before the wolf got needles. The table is in docs/BALANCE.md.
+
+2026-12-13  Bug after a merge: on Level3 the bunny lost 1 HP at the start. The Hero was saved near the arena after a wolf
+test, and it fell before the level began. Claude Code found it in Play and set the Hero back to 0, 0, 0. HP is 3 again.
