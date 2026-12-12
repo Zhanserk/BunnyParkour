@@ -23069,6 +23069,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1615325420}
   - component: {fileID: 1615325421}
+  - component: {fileID: 1615325422}
   m_Layer: 0
   m_Name: Island13
   m_TagString: Ground
@@ -23114,6 +23115,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10, y: 1.5, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1615325422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1615325419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 2
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 23800000, guid: ad10ff3b12db4014d8752f432988a2de, type: 2}
+  m_BuildHeightMesh: 0
 --- !u!1001 &1616556572
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25035,6 +25068,70 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8319847914449640048, guid: 5a0d2898f601cd145a4f33a25849531a, type: 3}
   m_PrefabInstance: {fileID: 1715717565}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1717673576
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2461106692516780134, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: player
+      value: 
+      objectReference: {fileID: 994945634}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 139.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3530838546919770973, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5625195554985678185, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      propertyPath: m_Name
+      value: Goat
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8245912265053006202, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: d51a20a488c664b4d966d459f7d78ec8, type: 3}
 --- !u!1001 &1718943501
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32351,3 +32448,4 @@ SceneRoots:
   - {fileID: 1505281903}
   - {fileID: 1245658425}
   - {fileID: 1969741700}
+  - {fileID: 1717673576}
