@@ -23,6 +23,9 @@ public class Health : MonoBehaviour
 
     [SerializeField] DeathScreen deathScreen;
     private Vector3 _startPos;
+    private bool _respawnSet;
+    private Collider _platform;
+    private Vector3 _offset;
 
     private AudioSource _audio;
 
@@ -40,7 +43,7 @@ public class Health : MonoBehaviour
 
     void Start()
     {
-        _startPos = transform.position;
+        if (!_respawnSet) _startPos = transform.position;
         Showhp();
 
     }
@@ -80,6 +83,45 @@ public class Health : MonoBehaviour
 
     }
 
+    public void SetRespawn(Vector3 point)
+    {
+        _startPos = point;
+        _respawnSet = true;
+    }
+
+    public void Fall()
+    {
+        if (_dead) return;
+
+        // Falling costs one HP even during damage invulnerability.
+        hp = Mathf.Max(0, hp - 1);
+        Showhp();
+
+        if (hp <= 0)
+        {
+            Die();
+            return;
+        }
+
+        MoveTo(_startPos);
+    }
+
+    private void MoveTo(Vector3 point)
+    {
+        transform.SetParent(null);
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.None;
+        transform.position = point;
+        rb.position = point;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        PlayerController player = GetComponent<PlayerController>();
+        if (player != null) player.ResetAfterFall();
+    }
+
     public void Die()
     {
         if (_dead) return;
@@ -115,13 +157,22 @@ public class Health : MonoBehaviour
         Showhp();
         for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = true;
 
-        if (transform.position.y <= stats.fallDeathY)
-        {
-            transform.position = _startPos;
-            Rigidbody rb = GetComponent<Rigidbody>();
-            if (rb != null) rb.linearVelocity = Vector3.zero;
-        }
+        if (_platform != null) MoveTo(_platform.bounds.center + _offset);
+        else MoveTo(_startPos);
         StartCoroutine(Blink());
+    }
+
+    void OnCollisionStay(Collision other)
+    {
+        if (_dead || other.gameObject.tag != "Ground") return;
+        if (other.GetContact(0).normal.y < 0.5f) return;
+        if (other.gameObject.GetComponent<FallingPlatform>() != null) return;
+
+        _platform = other.collider;
+        _offset = transform.position - _platform.bounds.center;
+        _offset.x *= 0.5f;
+        _offset.z *= 0.5f;
+        _offset.y = _platform.bounds.extents.y + 0.1f;
     }
 
     private IEnumerator Blink()

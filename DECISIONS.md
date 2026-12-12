@@ -202,3 +202,10 @@ mountains and clouds. Carrots per level went from 3 to 5 / 6 / 7. The moving obs
 2026-12-11  Checked in the Unity Editor by a test bot: it jumped between the new islands, rode the new platforms and was
 hurt by each new obstacle type. NOT tested yet: playing the levels by hand, FPS and the game on a phone. Open problem:
 the levels are long now, but a fall still restarts the level, so Rustam and Zharylkasyn add checkpoints.
+
+### 2026-12-12 — Zharylkasyn: Player & Controls
+
+- Implemented checkpoint respawning, fall damage, and bounce mechanics.
+- Fixed ground detection using collision contact normals.
+- Added coyote time, jump buffer, double jump, and joystick deadzone.
+- Tested player mechanics in Test_Player. Integration with actual checkpoint flags and trampolines is still pending.

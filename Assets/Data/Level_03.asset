@@ -17,4 +17,4 @@ MonoBehaviour:
   sceneName: Level3
   spawnPosition: {x: 0, y: 0.05, z: 0}
   carrotsGoal: 7
-  parTime: 150
+  parTime: 75

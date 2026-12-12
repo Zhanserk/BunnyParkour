@@ -10,6 +10,7 @@ public class LevelManager : MonoBehaviour
 
     float timer;
     bool finished;
+    int shownSecond = -1;
 
     void Awake()
     {
@@ -20,7 +21,17 @@ public class LevelManager : MonoBehaviour
 
     void Update()
     {
-        if (!finished) timer += Time.deltaTime;
+        if (finished) return;
+
+        timer += Time.deltaTime;
+        int second = (int)timer;
+        if (second != shownSecond) ShowTime(second);
+    }
+
+    void ShowTime(int second)
+    {
+        shownSecond = second;
+        levelText.text = "<size=65%>" + Loc.T(data.displayName) + "\n" + second + " " + Loc.T("s") + "</size>";
     }
 
     public void Complete()

@@ -9,6 +9,7 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] LevelData[] levels;
     [SerializeField] Button[] levelButtons;
     [SerializeField] TMP_Text[] levelLabels;
+    [SerializeField] Transform[] starRows = new Transform[0];
     [UnityEngine.Serialization.FormerlySerializedAs("volumeSlider")]
     [SerializeField] Slider musicSlider;
     [SerializeField] Slider sfxSlider;
@@ -55,7 +56,17 @@ public class MainMenuUI : MonoBehaviour
                     text += "\n<size=70%>" + Loc.T("Best") + " " + best.ToString("0.0", CultureInfo.InvariantCulture) + " " + Loc.T("s") + "</size>";
                 levelLabels[i].text = text;
             }
+
+            ShowStars(i, levels[i].Stars(save.bestTimes[number - 1]));
         }
+    }
+
+    void ShowStars(int index, int count)
+    {
+        if (index >= starRows.Length) return;
+
+        for (int k = 0; k < 3; k++)
+            starRows[index].GetChild(k).gameObject.SetActive(k < count);
     }
 
     public void LoadLevel(int index)

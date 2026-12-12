@@ -9,4 +9,12 @@ public class LevelData : ScriptableObject
     public Vector3 spawnPosition = Vector3.zero;
     public int carrotsGoal = 3;
     public float parTime = 60f;
+
+    public int Stars(float time)
+    {
+        if (time <= 0f) return 0;
+        if (time <= parTime) return 3;
+        if (time <= parTime * 1.5f) return 2;
+        return 1;
+    }
 }
