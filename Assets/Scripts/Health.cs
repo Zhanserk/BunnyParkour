@@ -23,6 +23,7 @@ public class Health : MonoBehaviour
 
     [SerializeField] DeathScreen deathScreen;
     private Vector3 _startPos;
+    private bool _respawnSet;
     private Collider _platform;
     private Vector3 _offset;
 
@@ -42,7 +43,7 @@ public class Health : MonoBehaviour
 
     void Start()
     {
-        _startPos = transform.position;
+        if (!_respawnSet) _startPos = transform.position;
         Showhp();
 
     }
@@ -82,6 +83,45 @@ public class Health : MonoBehaviour
 
     }
 
+    public void SetRespawn(Vector3 point)
+    {
+        _startPos = point;
+        _respawnSet = true;
+    }
+
+    public void Fall()
+    {
+        if (_dead) return;
+
+        // Falling costs one HP even during damage invulnerability.
+        hp = Mathf.Max(0, hp - 1);
+        Showhp();
+
+        if (hp <= 0)
+        {
+            Die();
+            return;
+        }
+
+        MoveTo(_startPos);
+    }
+
+    private void MoveTo(Vector3 point)
+    {
+        transform.SetParent(null);
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.None;
+        transform.position = point;
+        rb.position = point;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        PlayerController player = GetComponent<PlayerController>();
+        if (player != null) player.ResetAfterFall();
+    }
+
     public void Die()
     {
         if (_dead) return;
@@ -117,15 +157,8 @@ public class Health : MonoBehaviour
         Showhp();
         for (int i = 0; i < _parts.Length; i++) _parts[i].enabled = true;
 
-        Vector3 point = _startPos;
-        if (_platform != null) point = _platform.bounds.center + _offset;
-
-        Rigidbody rb = GetComponent<Rigidbody>();
-        rb.interpolation = RigidbodyInterpolation.None;
-        transform.position = point;
-        rb.position = point;
-        rb.linearVelocity = Vector3.zero;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        if (_platform != null) MoveTo(_platform.bounds.center + _offset);
+        else MoveTo(_startPos);
         StartCoroutine(Blink());
     }
 
