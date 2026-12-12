@@ -23,6 +23,7 @@ public class Health : MonoBehaviour
 
     [SerializeField] DeathScreen deathScreen;
     private Vector3 _startPos;
+    private bool _respawnSet;
 
     private AudioSource _audio;
 
@@ -40,7 +41,7 @@ public class Health : MonoBehaviour
 
     void Start()
     {
-        _startPos = transform.position;
+        if (!_respawnSet) _startPos = transform.position;
         Showhp();
 
     }
@@ -80,6 +81,49 @@ public class Health : MonoBehaviour
 
     }
 
+    public void SetRespawn(Vector3 point)
+    {
+        _startPos = point;
+        _respawnSet = true;
+    }
+
+    public void Fall()
+    {
+        if (_dead) return;
+
+        // Falling costs one HP even during damage invulnerability.
+        hp = Mathf.Max(0, hp - 1);
+        Showhp();
+
+        if (hp <= 0)
+        {
+            Die();
+            return;
+        }
+
+        RespawnAtCheckpoint();
+    }
+
+    private void RespawnAtCheckpoint()
+    {
+        transform.SetParent(null);
+        Rigidbody rb = GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            rb.position = _startPos;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+        else
+        {
+            transform.position = _startPos;
+        }
+
+        PlayerController player = GetComponent<PlayerController>();
+        if (player != null) player.ResetAfterFall();
+    }
+
     public void Die()
     {
         if (_dead) return;
@@ -117,9 +161,7 @@ public class Health : MonoBehaviour
 
         if (transform.position.y <= stats.fallDeathY)
         {
-            transform.position = _startPos;
-            Rigidbody rb = GetComponent<Rigidbody>();
-            if (rb != null) rb.linearVelocity = Vector3.zero;
+            RespawnAtCheckpoint();
         }
         StartCoroutine(Blink());
     }
