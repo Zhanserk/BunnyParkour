@@ -294,3 +294,11 @@ NOT tested: the whole levels from start to end with enemies, new time runs, the 
 2026-12-13  I noticed that the hedgehog shot through the grey rock on Level3. Needle.cs stops a needle only at objects
 with the tag Ground, and the rock was Untagged. Fix without code: the tag of the rock is now Ground. Checked in Play: the
 bunny stood behind the rock for about 9 seconds and HP stayed 3. The red aim line still goes through the rock.
+
+2026-12-13  I asked for a bigger fox island on Level1 and a shorter Level3. Level1: Island10 is now 16x16 m (was 10x10),
+with a grey wall in the middle like the one from Level3; the fox walks around it. Level3: only one hedgehog is left. The
+other two and their islands (FoxIsland with the grey rock, GoatIsland) are removed and the rest is moved closer, so the
+level is 35 m shorter. Claude Code did it with a temporary editor tool, which is deleted. The first try also moved the
+secret heart island to the wrong place; it saw this in the Game view and put it back.
+Checked in Play, with the bunny moved to each place: the fox patrols, chases and bites, the jump to the hedgehog island
+works, the hedgehog shoots, the wolf chases. NOT tested: both whole levels from start to end, new time runs, the phone.
