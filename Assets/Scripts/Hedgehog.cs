@@ -105,4 +105,6 @@ public class Hedgehog : MonoBehaviour
         aimLaser.SetActive(next == State.Aim);
         if (next == State.Aim) aimSound.Play(voice);
     }
+
+
 }

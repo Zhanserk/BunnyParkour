@@ -12,4 +12,9 @@ public class FoxStats : ScriptableObject
     public float arriveDistance = 0.3f;
     public float biteExtraRange = 0.3f;
     public float eyeHeight = 1f;
+
+    public float stunTime = 2f;
+    public int stompsToDefeat = 2;
+
+    
 }

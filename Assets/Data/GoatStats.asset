@@ -12,9 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 305eb7c7f1d9fed478f35a94e1ba1d73, type: 3}
   m_Name: GoatStats
   m_EditorClassIdentifier: Assembly-CSharp::GoatStats
-  range: 6
+  triggerRange: 6
+  fov: 90
+  idleCooldown: 1.5
   windUp: 0.7
+  turnSpeed: 8
   dashSpeed: 10
-  dashTime: 0.8
-  stunTime: 1.5
-  hitDistance: 1.2
+  dashDistance: 8
+  hitRange: 1.2
+  stunTime: 2
+  returnSpeed: 3.5
+  returnTurnSpeed: 720
+  arriveDistance: 0.3
+  stompsToDefeat: 2

@@ -4,7 +4,7 @@ using TMPro;
 
 public class Fox : MonoBehaviour
 {
-    enum State { Patrol, Chase, Attack, Rest }
+    enum State { Patrol, Chase, Attack, Rest , Stunned  }
 
     [SerializeField] Transform player;
     [SerializeField] Transform[] points;
@@ -14,11 +14,17 @@ public class Fox : MonoBehaviour
     [SerializeField] FoxStats stats;
     [SerializeField] RandomSound windupSound;
 
+    [SerializeField] ParticleSystem defeatFx;
+
+
     AudioSource voice;
     NavMeshAgent agent;
     State state;
     float timer;
     int i;
+
+    int hits;
+
 
     void Start()
     {
@@ -56,8 +62,22 @@ public class Fox : MonoBehaviour
                 break;
 
             case State.Rest:
-                if (timer > stats.restTime) SetState(State.Chase);
+                if (timer > stats.restTime) 
+                {
+                    SetState(State.Chase);
+                    }
                 break;
+            case State.Stunned:
+                if(timer > stats.stunTime)
+                {
+                    SetState(State.Chase);
+                    }
+                    break;
+                
+
+                
+            
+            
         }
     }
 
@@ -92,10 +112,29 @@ public class Fox : MonoBehaviour
         state = next;
         timer = 0f;
         stateLabel.text = next.ToString();
-        agent.isStopped = (next == State.Attack || next == State.Rest);
+        agent.isStopped = (next == State.Attack || next == State.Rest || next == State.Stunned);
         warnRing.SetActive(next == State.Attack);
         if (next == State.Attack) windupSound.Play(voice);
         if (next == State.Patrol) agent.SetDestination(points[i].position);
     }
+
+    public void OnStomped()
+    {
+
+        hits++;
+
+        if(hits >= stats.stompsToDefeat)
+        {
+            JuiceSwitch.Spawn(defeatFx ,  transform.position + Vector3.up * 0.5f);
+            gameObject.SetActive(false);
+            return;
+
+        }
+        SetState(State.Stunned);
+
+        
+
+        
+    }
+
 }
-// Fox
