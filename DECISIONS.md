@@ -209,3 +209,68 @@ the levels are long now, but a fall still restarts the level, so Rustam and Zhar
 - Fixed ground detection using collision contact normals.
 - Added coyote time, jump buffer, double jump, and joystick deadzone.
 - Tested player mechanics in Test_Player. Integration with actual checkpoint flags and trampolines is still pending.
+
+### 2026-12-11 — Rustam: Levels & Balance
+
+2026-12-11  Fog. I asked Claude Code for light fog on the levels without scripts. Fog was already on, but it started
+at 40 m, so it was almost invisible. Level1 and Level2 now use 15-120 m. On Level3 the dark purple fog was lost against
+the night mountains, so I asked to redo it: a lighter colour and 10-100 m.
+
+2026-12-11  Heart pickup. I asked for a red heart shape instead of the pink ball. Claude Code made a heart mesh
+(Assets/Art/Map/Heart.asset) and changed only the prefab, so all hearts on the levels changed at once. No new scripts.
+
+2026-12-11  Bug I found: after the rewarded ad the bunny came back in the air, where it died. I wanted it to come back
+on the last platform. Claude Code's first fix compiled, but I played and nothing had changed. The second time it
+looked at the running game in my Unity and found the cause: the Rigidbody uses Interpolate, so physics moved the bunny
+back to the old place. Now Health.cs remembers the last platform with the tag Ground, and Revive() turns Interpolate off
+while it moves the bunny. Checked on Level1: fall, ad, the bunny is on the same island.
+
+2026-12-11  For that bug Claude Code started to make a copy of the project for tests. I stopped it and told it to
+delete the copy and test in the open Unity instead.
+
+### 2026-12-12 — Rustam: Levels & Balance
+
+2026-12-12  Moving platforms. The blue cube became a bunny platform: pink top, gold frame, white paw, glowing engine.
+Only the prefab and materials changed; movement, size and colliders are the same. Checked on Level1 only.
+
+2026-12-12  Merged feature/player-final into my branch, because the flags need SetRespawn from Zharylkasyn. Claude Code
+solved the conflict in Health.cs: his return to the flag and my return after the ad now both use one method, MoveTo().
+For PlayerStats I took his values (jump 8, double jump 6). Zharylkasyn must know that his file changed.
+
+2026-12-12  Checkpoints. Checkpoint.cs: the bunny touches the flag, the flag turns green and saves the return point.
+The bool "active" makes each flag work once, so going back to flag 1 does not replace flag 2. I placed 7 flags:
+2 / 2 / 3. Checked on Level3 in Play: after a fall HP goes from 3 to 2 and the bunny returns to the flag.
+
+2026-12-12  Timer and stars. The stars are counted in LevelData.Stars(time): up to parTime 3 stars, up to
+parTime x 1.5 2 stars, slower 1 star. The menu shows them from the saved best time. The timer uses Time.deltaTime, so
+it is the same at 30 and 60 FPS. The menu gave a NullReferenceException before the star rows were set in the
+Inspector; fixed with an empty array as the default value.
+
+2026-12-12  Jump pads, one per level. JumpPad.cs calls Bounce() of the player. The speed is in PlatformStats, so I can
+change it without code. We took 12 and not 14: with 14 the bunny flies about 10 m up and can miss the islands, with 12
+about 7 m. Checked on Level1 only.
+
+2026-12-12  Falling platforms, one on Level2 and one on Level3. FallingPlatform.cs is an enum with four states: Idle,
+Shaking (0.5 s), Falling (1 s), Waiting (2 s). One enum instead of several bools, because the platform must always be in
+exactly one state. Claude Code noticed that the bunny could come back after the ad on a platform that had already
+fallen, so I agreed to one more line in Health.cs: falling platforms are not remembered as the last platform.
+
+2026-12-12  Claude Code had put the falling platforms next to moving ones, and they got in each other's way. I noticed
+it and asked to keep only the falling ones. Two moving platforms were removed, the falling ones moved to the middle of
+the gap. They are now the only way there. Claude Code did this in my Unity Editor and checked the jumps on both levels.
+
+2026-12-12  Switch and secret bridge on Level2 and Level3. SwitchButton.cs lowers the button and turns on the bridge
+with SetActive(true). The script is on the button, not on the bridge, because an inactive object gets no touches.
+Checked on both levels: press, bridge, secret island, heart.
+
+2026-12-12  Balance. The old parTime (60 / 90 / 150 s) was a guess from Assignment 11. I have 9 finished runs in the
+Unity Console, 3 per level, and all of them gave 3 stars. Claude Code collected the times and suggested 40 / 55 / 75 s.
+Now 4 of the 9 runs give 3 stars and 5 give 2. The table is in docs/BALANCE.md. The levels were changed between
+the runs, so the numbers are not final.
+
+2026-12-12  How we worked: Claude Code wrote the scripts and prefabs. After each step it asked me two questions about
+the code and corrected my answers, so that I can explain it at the exam.
+
+2026-12-12  NOT done yet: new enemies on the levels and new time runs with them.
+NOT tested: the game on a phone with these changes. Claude Code did not check the jump pads on Level2 and Level3, the
+number of stars shown in the menu, or the whole Level2 and Level3 after the platforms were moved.
