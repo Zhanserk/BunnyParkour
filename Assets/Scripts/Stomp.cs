@@ -23,8 +23,11 @@ public class Stomp : MonoBehaviour
 
         }
 
-        Rigidbody rb = collision.rigidbody;
-        rb.linearVelocity = new Vector3(rb.linearVelocity.x , stats.bounceSpeed, rb.linearVelocity.z);
+        // Rigidbody rb = collision.rigidbody;
+        // rb.linearVelocity = new Vector3(rb.linearVelocity.x , stats.bounceSpeed, rb.linearVelocity.z);
+
+        collision.gameObject.GetComponent<PlayerController>().Bounce(stats.bounceSpeed);
+        
 
 
         onStopm.Invoke();
