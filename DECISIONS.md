@@ -302,3 +302,24 @@ level is 35 m shorter. Claude Code did it with a temporary editor tool, which is
 secret heart island to the wrong place; it saw this in the Game view and put it back.
 Checked in Play, with the bunny moved to each place: the fox patrols, chases and bites, the jump to the hedgehog island
 works, the hedgehog shoots, the wolf chases. NOT tested: both whole levels from start to end, new time runs, the phone.
+
+
+### 2026-12-12 — Zhanserik: Enemies + AI
+
+2026-12-12  Stomp. I typed Stomp.cs and StompStats myself, Claude Code only gave the steps. It did not work at first:
+I wrote OCollisionEnter (no "n"), so Unity never called it and there was no error. Claude Code read my file and found it.
+The hero pivot is at the feet: from the side dy is about 0, from above 1.08, so headHeight = 0.8.
+
+2026-12-12  Fox and goat: first stomp = Stunned, second = defeated (stompsToDefeat in FoxStats and GoatStats).
+I forgot "break" in the new Stunned case and got error CS8070, fixed it. At first the goat could be stomped only
+while Stunned, but it was too hard to play, so now it works like the fox. The hedgehog has no stomp, you dodge it.
+
+2026-12-13  After the merge Stomp calls Bounce() from Zharylkasyn's PlayerController instead of setting the speed
+itself, so the double jump works again after a stomp. The fox and goat on Level3 had two Fox/Goat scripts after the
+merge (one from the scene, one from the prefab). I copied the values and removed the scene one.
+
+2026-12-13  Wolf needles without new code: the wolf has Fox.cs (WolfStats) and also Hedgehog.cs (WolfNeedleStats:
+fov 360, cooldown 2.5 s). Claude Code set up the prefab for me. Checked in Play: it chases, bites, shoots, 3 stomps
+defeat it. Weak point: both scripts turn the wolf. NOT tested: the whole game on an Android phone.
+
+
