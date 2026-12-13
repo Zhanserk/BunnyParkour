@@ -331,3 +331,12 @@ change parTime yet. The last Level3 run was made before the wolf got needles. Th
 
 2026-12-13  Bug after a merge: on Level3 the bunny lost 1 HP at the start. The Hero was saved near the arena after a wolf
 test, and it fell before the level began. Claude Code found it in Play and set the Hero back to 0, 0, 0. HP is 3 again.
+
+
+
+### 2026-12-13 — Zharylkasyn: Player & Controls
+
+- Asked ChatGPT to improve player controls and checkpoint respawning.
+- The initial coyote time and jump buffer were difficult to verify. I temporarily increased the timers to 0.5 seconds and used debug logs to investigate the problem.
+- After testing, I removed the debug logs and restored both timers to 0.12 seconds.
+- After merging, I tested checkpoint respawning and jump pads in the integrated game. I also recorded gameplay on an Android phone.
