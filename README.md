@@ -3,6 +3,29 @@
    3D mobile parkour game made in Unity 6 (URP).
    Play as a bunny, jump across floating islands, collect carrots and reach the portal.
 
+   ## Final Exam - Team Qoyan Studio (CSS4008)
+
+**Engine:** Unity 6000.6.0f1, URP. **Platform:** Android (IL2CPP, ARM64, min SDK 26).
+**Package:** com.qoyanstudio.bunnyparkour, version 1.0.0.
+**Git:** https://github.com/Zhanserk/BunnyParkour (each member works in an own branch and merges with a pull request).
+
+| Member | Part | Main files |
+|---|---|---|
+| Zhanserik Zhumabaiuly (captain) | Enemies + AI: fox, goat, hedgehog, wolf, stomp | `Fox.cs`, `Goat.cs`, `Hedgehog.cs`, `Needle.cs`, `Stomp.cs`, `FoxStats`, `GoatStats`, `HedgehogStats`, `WolfStats`, `StompStats` |
+| Serikzhan Rustam | Levels + balance: 3 levels, flags, timer and stars, jump pad, falling platform, switch bridge | `Checkpoint.cs`, `JumpPad.cs`, `FallingPlatform.cs`, `SwitchButton.cs`, `LevelManager.cs`, `LevelData`, `docs/BALANCE.md` |
+| Zhakayev Zharylkasyn | Player + controls: fall to flag, Bounce, ground check, coyote time, jump buffer, double jump, dead zone | `PlayerController.cs`, `Health.cs`, `PlayerStats` |
+
+**How to run:** open the folder in Unity Hub with Unity 6000.6.0f1, open `Assets/Scenes/MainMenu`, press Play.
+Controls on the phone: joystick on the left, jump button on the right (double jump in the air).
+
+**Licences:**
+- 3D models: Kenney (Pets, Food), CC0 - `Assets/Models/License_Kenney_CC0.txt`
+- Fonts: Lilita One and Noto Sans Black, SIL Open Font License - `Assets/Fonts/*OFL.txt`
+- Sounds and music: own work, generated with a Python script (see "Sounds and music" below)
+- Ads: Google AdMob with Google test IDs only
+
+AI use (Claude Code, Claude chat, ChatGPT) is written in `DECISIONS.md` and `AI_LOG.txt`.
+
 ## Assignment 11 - Data and Saves
 
 **Where the data is**
